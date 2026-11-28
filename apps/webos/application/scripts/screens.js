@@ -14,13 +14,15 @@ const rail=(t,items,o)=>{const id=++RID;PEND[id]={q:(items||[]).slice(CH),o:o,n:
   return '<section class="sec"><h2>'+esc(t)+'</h2><div class="track" data-row data-rail data-rid="'+id+'">'+(items||[]).slice(0,CH).map((m,i)=>card(m,o(m,i))).join('')+'</div></section>'};
 const listBtn=m=>'<button class="btn f" data-act="list" data-id="'+m.id+'" data-type="'+m.type+'">'+(Store.inList(m.id,m.type)?I.check+'In My List':I.plus+'My List')+'</button>';
 const hero=(m,det)=>{m=m||{id:0,title:'FLIXTV',type:'movie',year:'',rating:'',match:0,len:'',desc:'Discover films and series.',genres:[],cast:[],hue:0};
+  const progressKey=(m.type||'movie')+':'+m.id;
+  const progress=det?Store.progress()[progressKey]:null;
   const season=Number(m.firstSeasonNumber||1);
   return '<section class="hero'+(det?' det':'')+'"><div class="bd" style="'+(m.backdrop?'background:#000 url('+m.backdrop+') center/cover':'background:#17171b')+'"></div>'+(det?'':'<div class="mat">'+esc(m.rating)+'</div>')+
   '<div class="hin"><div class="lab"><b>F</b>'+(m.type==='tv'?'SERIES':'FILM')+'</div><h1>'+esc(m.title)+'</h1>'+
   (det?'':'<div class="t10b"><i>TOP<br>10</i>Trending '+(m.type==='tv'?'TV Shows':'Movies')+'</div>')+
   '<div class="meta"><span class="match">'+m.match+'% Match</span><span>'+esc(m.year)+'</span><span class="tag">'+esc(m.rating)+'</span><span>'+esc(m.len)+'</span><span class="tag">HD</span></div><p>'+esc(m.desc)+'</p>'+
   (det?'<div class="dl"><b>Starring: </b>'+esc((m.cast||[]).join(', '))+'</div><div class="dl"><b>Genres: </b>'+esc((m.genres||[]).join(', '))+'</div>':'')+
-  '<div class="btns" data-row><button class="btn f" data-act="play" data-id="'+m.id+'" data-type="'+m.type+'"'+(m.type==='tv'?' data-season="'+season+'" data-episode="1"':'')+'>'+I.play+'Play</button>'+(det?listBtn(m):'<button class="btn f" data-act="open" data-id="'+m.id+'" data-type="'+m.type+'">'+I.info+'More Info</button>')+'</div></div></section>';
+  '<div class="btns" data-row><button class="btn f" data-act="play" data-id="'+m.id+'" data-type="'+m.type+'"'+(m.type==='tv'?' data-season="'+season+'" data-episode="1"':'')+'>'+I.play+(progress!=null?'Resume':'Play')+'</button>'+(det?listBtn(m):'<button class="btn f" data-act="open" data-id="'+m.id+'" data-type="'+m.type+'">'+I.info+'More Info</button>')+'</div></div></section>';
 };
 const catalog=(tab,type,only)=>({tab:tab,load:()=>Api.home(type,only),
   view(d){const pr=Store.progress();return '<div id="scroll">'+hero(d.hero)+d.rows.map(r=>rail(r.title,r.items,(m,i)=>({rank:r.kind==='top10'?i+1:0,prog:r.kind==='cont'?pr[(m.type||'movie')+':'+m.id]:null,ls:r.kind==='cont',play:r.kind==='cont',season:m.season,episode:m.episode,ra:r.title==='Coming Soon'}))).join('')+'</div>'}});
