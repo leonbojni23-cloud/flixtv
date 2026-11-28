@@ -11,5 +11,6 @@
   "resolution": "1920x1080",
   "transparent": false,
   "disallowScrollingInFirstLayout": true,
-  "appDescription": "FLIXTV streaming for LG webOS, using TMDB catalogue and BingeAPI playback."
+  "appDescription": "FLIXTV streaming for LG webOS, using TMDB catalogue and BingeAPI playback.",
+  "disableBackHistoryAPI": true
 }
