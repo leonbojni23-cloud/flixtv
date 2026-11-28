@@ -40,9 +40,9 @@ w.Screens={
     view(items){
       if(!items.length)this.creating=true;
       if(this.creating)return this.createView();
-      return '<div class="who"><h1>Who’s watching?</h1><div class="profs" data-row>'+
-        items.map(p=>'<button class="pf f" data-act="prof" data-id="'+esc(p.id)+'"><div class="a" style="background:'+esc(p.color)+'"><span>'+esc((p.name||'?').charAt(0).toUpperCase())+'</span></div>'+esc(p.name)+'</button>').join('')+
-        '<button class="pf f add-profile" data-act="add-profile"><div class="a">+</div>Add profile</button></div></div>';
+      return '<div class="who"><div class="who-brand"><span class="who-mark">F</span><span>FLIXTV</span></div><div class="who-content"><div class="who-eyebrow">YOUR SPACE. YOUR STORIES.</div><h1>Who’s watching?</h1><p class="who-subtitle">Choose a profile to continue</p><div class="profs" data-row>'+
+        items.map((p,i)=>'<button class="pf f" data-act="prof" data-id="'+esc(p.id)+'"><div class="a" style="--avatar-color:'+esc(p.color)+'"><span>'+esc((p.name||'?').charAt(0).toUpperCase())+'</span><i class="avatar-glow"></i></div><span class="pf-name">'+esc(p.name)+'</span></button>').join('')+
+        '<button class="pf f add-profile" data-act="add-profile"><div class="a"><span class="add-symbol">+</span></div><span class="pf-name">Add profile</span></button></div></div><div class="who-footer">FLIXTV <span>•</span> ENTER TO SELECT</div></div>';
     },
     createView(){
       const rows=['ABCDEFGHIJ','KLMNOPQRST','UVWXYZ0123','456789'];
@@ -139,7 +139,7 @@ w.Screens={
       this.params.season=season;this.params.episode=episode;
       const path=tv?'/embed/tv/'+m.id+'/'+season+'/'+episode:'/embed/movie/'+m.id;
       const url='https://bingeapi.st'+path+'?color=e50914&autoplay=1&right_click=0&sub_lang=eng&sub_os=1';
-      return '<div class="player"><iframe id="binge-frame" class="player-frame" src="'+url+'" title="'+esc(m.title)+'" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen frameborder="0"></iframe><div class="player-actions" data-row><button class="btn f" data-act="close">‹ Back to FLIXTV</button></div></div>';},
+      return '<div class="player"><iframe id="binge-frame" class="player-frame" src="'+url+'" title="'+esc(m.title)+'" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen frameborder="0"></iframe><div class="player-actions" data-row><button class="player-back f" data-act="close" aria-label="Back to FLIXTV" title="Back to FLIXTV"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"/></svg></button></div></div>';},
     mount(){this.frame=document.getElementById('binge-frame');const self=this;this.listener=function(event){
       if(event.origin!=='https://bingeapi.st'&&event.origin!=='https://bingeapi.com')return;
       if(!self.frame||event.source!==self.frame.contentWindow)return;
