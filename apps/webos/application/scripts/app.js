@@ -36,10 +36,11 @@ const App={
     const tab=Screens[n]&&Screens[n].tab;
     if(tab&&Nav.r>1){Nav.set(1,0);return}
     if(tab&&Nav.r===1){Nav.set(0,Math.max(0,Nav.rows[0].items.findIndex(e=>e.classList.contains('on'))));return}
-    if(n==='profiles'){this.exit();return}
-    if(n!=='home'){r.root('home');return}this.exit();
+    // Never hand Back to the webOS app shell from FLIXTV's entry screens.
+    // This prevents the system "Do you want to close this application?" dialog.
+    if(n==='profiles'||n==='home')return;
+    r.root('home');
   },
-  exit(){try{if(w.webOS&&webOS.platformBack)webOS.platformBack();else if(w.PalmSystem&&PalmSystem.platformBack)PalmSystem.platformBack();else w.close()}catch(e){w.close()}},
   key(k){
     const s=Screens[Router.cur.name];if(s.onKey&&s.onKey(k))return;
     if(k==='back')this.back();else if(k==='enter'){const el=Nav.cur();if(el)this.act(el)}else if(k==='up'||k==='down'||k==='left'||k==='right')Nav.move(k);
