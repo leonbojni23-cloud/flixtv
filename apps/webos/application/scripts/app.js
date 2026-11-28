@@ -28,7 +28,12 @@ const App={
     }
   },
   back(){
-    const r=Router;if(r.back())return;const n=r.cur.name,tab=Screens[n].tab;
+    const r=Router,n=r.cur&&r.cur.name;
+    // A TV Back press inside the player must never close the app.
+    // Prefer the actual navigation history; fall back to Home only if it is empty.
+    if(n==='player'){if(r.back())return;r.root('home');return}
+    if(r.back())return;
+    const tab=Screens[n]&&Screens[n].tab;
     if(tab&&Nav.r>1){Nav.set(1,0);return}
     if(tab&&Nav.r===1){Nav.set(0,Math.max(0,Nav.rows[0].items.findIndex(e=>e.classList.contains('on'))));return}
     if(n==='profiles'){this.exit();return}
