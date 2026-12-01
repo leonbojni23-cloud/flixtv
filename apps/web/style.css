@@ -8053,3 +8053,52 @@ body.flxtv-series-detail .topbar .top-actions{margin-left:auto!important;gap:9px
 .player-modal .player-close svg{display:block!important;width:21px!important;height:21px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
 .player-modal .player-close:active{background:rgba(255,255,255,.16)!important;transform:scale(.94)!important}
 html.flxtv-player-active,body.flxtv-player-active{background:#000!important}
+
+
+/* FLIXTV player: reveal the minimal glass Back control only during user activity. */
+#player-modal.open .player-actions #player-close{
+  opacity:0!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+  transform:translateY(-5px) scale(.96)!important;
+  transition:opacity .18s ease,transform .18s ease,visibility 0s linear .18s!important;
+  width:42px!important;
+  height:42px!important;
+  min-width:42px!important;
+  min-height:42px!important;
+  padding:0!important;
+  display:grid!important;
+  place-items:center!important;
+  border:1px solid rgba(255,255,255,.2)!important;
+  border-radius:50%!important;
+  background:rgba(24,26,32,.28)!important;
+  color:rgba(255,255,255,.96)!important;
+  -webkit-backdrop-filter:blur(24px) saturate(165%)!important;
+  backdrop-filter:blur(24px) saturate(165%)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 5px 22px rgba(0,0,0,.22)!important;
+}
+#player-modal.open.controls-visible .player-actions #player-close{
+  opacity:1!important;
+  visibility:visible!important;
+  pointer-events:auto!important;
+  transform:translateY(0) scale(1)!important;
+  transition:opacity .18s ease,transform .18s ease,visibility 0s!important;
+}
+#player-modal .player-actions #player-close::before{display:none!important;content:none!important}
+#player-modal .player-actions #player-close svg{
+  display:block!important;
+  width:21px!important;
+  height:21px!important;
+  fill:none!important;
+  stroke:currentColor!important;
+  stroke-width:1.7!important;
+  stroke-linecap:round!important;
+  stroke-linejoin:round!important;
+}
+#player-modal.open.controls-visible .player-actions #player-close:active{
+  background:rgba(255,255,255,.16)!important;
+  transform:scale(.94)!important;
+}
+@media(prefers-reduced-motion:reduce){
+  #player-modal.open .player-actions #player-close{transition:none!important}
+}
