@@ -1055,6 +1055,7 @@ window.addEventListener("message",event=>{
   if(!frame||event.source!==frame.contentWindow||event.origin!=="https://bingeapi.st")return;
   const payload=event.data;
   if(!payload||payload.source!=="bingeapi_player"||!payload.event)return;
+  if(["pause","seek","fullscreen","exitfullscreen","volume","volumechange","mute","unmute"].includes(payload.event))showPlayerControls();
   const info=payload.info;
   const dispatch=(type,data={})=>window.dispatchEvent(new CustomEvent("flxtv:cinesrc-event",{detail:{type,data}}));
   switch(payload.event){
@@ -2311,7 +2312,7 @@ async function openTitlePage(item,push=false,playMode=false,originCard=null){
  const readyItem={...item,...(prepared||{}),media_type:k};titlePageItem=readyItem;
  if(push){
   const activePage=document.querySelector("[data-page].active")?.dataset.page||"home",appScroller=$("app");
-  history.replaceState({...history.state,flixView:{scrollY:appScroller?.scrollTop||window.scrollY,page:activePage,search:!$("search-page").hidden,sports:!$("sports-page").hidden}},"",location.href);
+  history.replaceState({...history.state,flixView:{scrollY:window.scrollY||0,appScrollTop:appScroller?.scrollTop||0,page:activePage,search:!$("search-page").hidden,sports:!$("sports-page").hidden}},"",location.href);
   history.pushState({titlePage:true,play:playMode},"",pageUrl(item,playMode));
  }
  // Render and preload the title page off-screen while the current page stays visible.
@@ -2381,6 +2382,15 @@ window.addEventListener("popstate",async event=>{
  startFlixLoading();
  if($("player-modal").classList.contains("open"))closePlayer();
  const view=event.state?.flixView;
+ const browseSnapshot=event.state?.bfSnapshot;
+ if(browseSnapshot&&window.FLIXTV_BRIDGE?.restoreRouteSnapshot){
+  document.body.classList.remove("flxtv-movie-detail","flxtv-series-detail","flxtv-movie-overscroll-lock");
+  setMovieGlobalAmbientSuppressed(false);syncMovieDetailHeader(false);
+  $("title-page").hidden=true;
+  await finishFlixLoading();
+  window.FLIXTV_BRIDGE.restoreRouteSnapshot(browseSnapshot);
+  return;
+ }
  if(view){
   const targetRoot=view.page==="home"?$("home-page"):view.page==="movies"?$("movies-page"):view.page==="shows"?$("shows-page"):$("sports-page");
   await waitForFlixVisualReady(targetRoot);
@@ -2677,6 +2687,7 @@ async function openResolvedPlayback(item,season,episode,button=null,resumeTime=0
   $("resolved-video").hidden=true;$("player-quality-select").hidden=true;
   const subtitleToolbar=$("subtitle-toolbar");if(subtitleToolbar)subtitleToolbar.hidden=true;
   modal("player-modal",true);
+  hidePlayerControls();
   document.documentElement.classList.add("flxtv-player-active");
   document.body.classList.add("flxtv-player-active");
   clearInterval(heroTimer);heroTimer=null;
@@ -2716,7 +2727,16 @@ function play(item,season,episode){
   const resume=sameEpisode?Number(saved?.currentTime)||0:0;
   return openResolvedPlayback(item,season,episode,null,resume);
 }
-function hidePlayerControls(){$("player-modal").classList.add("controls-visible")}function showPlayerControls(){if(!$("player-modal").classList.contains("open"))return;$("player-modal").classList.add("controls-visible");clearTimeout(controlsTimer)}
+function hidePlayerControls(){
+ clearTimeout(controlsTimer);
+ const modal=$("player-modal");if(modal)modal.classList.remove("controls-visible");
+}
+function showPlayerControls(){
+ const modal=$("player-modal");if(!modal||!modal.classList.contains("open"))return;
+ modal.classList.add("controls-visible");
+ clearTimeout(controlsTimer);
+ controlsTimer=setTimeout(()=>modal.classList.remove("controls-visible"),2600);
+}
 function returnToPlaybackTitlePage(){
   const playback=currentPlayback;
   if(!playback?.item){closePlayer();return}
@@ -2739,7 +2759,7 @@ function closePlayer(){
   $("player-modal").classList.remove("ios-landscape-layout");
   playbackOpenId++;cinesrcResolveRequestId++;subtitleLookupRequest++;
   window.FlixPlaybackProgress?.stop();window.FlixCineSRC?.close();window.FlixPlayerOrientation?.exitFullscreen();
-  $("player-modal").classList.remove("css-fullscreen");clearTimeout(controlsTimer);clearTimeout(introTimer);
+  $("player-modal").classList.remove("css-fullscreen");hidePlayerControls();clearTimeout(introTimer);
   stopResolvedVideo();currentPlayback=null;
   if(playbackReturnToTitlePage){$("title-page").hidden=false;$("catalog").hidden=true;$("hero").hidden=true;playbackReturnToTitlePage=false}
   $("content-intro").classList.remove("show");$("content-intro").setAttribute("aria-hidden","true");
@@ -3011,6 +3031,13 @@ if(isDirectPlaybackRoute){
  runBrandIntro();
 }
 $("play-title").onclick=()=>play(selected);$("play-episode").onclick=()=>play(selected,$("season-select").value,$("episode-select").value);const playerCloseButton=$("player-close");if(playerCloseButton)playerCloseButton.onclick=closePlayer;
+const playerModalForActivity=$("player-modal"),bingeFrameForActivity=$("cinesrc-frame");
+if(playerModalForActivity&&!playerModalForActivity.dataset.activityBound){
+ const playerActivity=()=>showPlayerControls();
+ ["pointerdown","pointermove","touchstart","mousemove","keydown"].forEach(type=>playerModalForActivity.addEventListener(type,playerActivity,type==="touchstart"?{passive:true}:false));
+ if(bingeFrameForActivity)["pointerenter","pointerdown","touchstart","mousemove"].forEach(type=>bingeFrameForActivity.addEventListener(type,playerActivity,type==="touchstart"?{passive:true}:false));
+ playerModalForActivity.dataset.activityBound="true";
+}
 document.querySelectorAll("[data-close]").forEach(e=>e.onclick=()=>modal(e.dataset.close+"-modal",false));
 const movieGenreSelect=$("movie-genre-select");
 const genreCollections=$("movie-genre-collections");
