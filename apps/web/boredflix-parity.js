@@ -13,9 +13,62 @@ function posterUrl(x){return x.poster_path?IMG+"w342"+x.poster_path:""}
 function apiPath(path){var parts=path.split("?"),params=new URLSearchParams(parts[1]||"");params.set("path",parts[0]);if(!params.has("language"))params.set("language",window.FlixLocale?.getLanguage?.()==="en"?"en-US":"sq-AL");return API+"?"+params.toString()}
 async function tmdb(path,signal){var r=await fetch(apiPath(path),{credentials:"same-origin",signal:signal});if(!r.ok)throw new Error("TMDB request failed ("+r.status+").");return r.json()}
 function bridge(){return window.FLIXTV_BRIDGE||null}
-function openTitle(item){var b=bridge();if(b&&b.openTitle){b.openTitle(Object.assign({},item,{media_type:kind(item)}));return}location.href="/"+name(item).toLowerCase().replace(/[^a-z0-9]+/g,"-")+"--"+kind(item)+"-"+item.id}
+function openTitle(item){var b=bridge();if(b&&b.openTitle){saveRouteSnapshot();b.openTitle(Object.assign({},item,{media_type:kind(item)}));return}location.href="/"+name(item).toLowerCase().replace(/[^a-z0-9]+/g,"-")+"--"+kind(item)+"-"+item.id}
 function playTitle(item){var b=bridge();if(b&&b.play){try{var p=b.play(Object.assign({},item,{media_type:kind(item)}));if(p&&p.catch)p.catch(function(){openTitle(item)})}catch(_){openTitle(item)}}else openTitle(item)}
 function scrollTop(){var s=$("app");if(s)s.scrollTo({top:0,behavior:"instant"});window.scrollTo({top:0,behavior:"instant"})}
+function captureRouteSnapshot(){
+ var app=$("app"),panel=$("bf-route-page");
+ return {
+  page:current.page||"home",
+  providerSlug:current.provider?slug(current.provider):null,
+  media:current.media||"movie",
+  filters:Object.assign({},current.filters||{}),
+  pageNo:Number(current.pageNo)||0,
+  totalPages:Number(current.totalPages)||1,
+  appScrollTop:app?app.scrollTop:0,
+  windowScrollY:window.scrollY||0,
+  panelScrollTop:panel?panel.scrollTop:0
+ };
+}
+function saveRouteSnapshot(){
+ var snapshot=captureRouteSnapshot(),state=Object.assign({},history.state||{});
+ var legacy=snapshot.page==="provider"?"home":snapshot.page==="movies"?"movies":snapshot.page==="shows"?"shows":snapshot.page==="sports"?"sports":"home";
+ state.bfRoute={page:snapshot.page,provider:snapshot.providerSlug};
+ if(!state.flixView)state.flixView={page:legacy,sports:snapshot.page==="sports",search:false,scrollY:snapshot.windowScrollY};
+ state.bfSnapshot=snapshot;
+ try{history.replaceState(state,"",location.href)}catch(error){console.warn("[FLIXTV] Could not save browse restoration state",error)}
+ return snapshot;
+}
+function restoreRouteSnapshot(snapshot){
+ if(!snapshot||!snapshot.page)return false;
+ current.page=snapshot.page;
+ current.media=snapshot.media||((snapshot.page==="shows")?"tv":"movie");
+ current.filters=Object.assign({genre:"",year:"",sort:"popularity.desc",rating:"",votes:""},snapshot.filters||{});
+ current.pageNo=Math.max(0,Number(snapshot.pageNo)||0);
+ current.totalPages=Math.max(1,Number(snapshot.totalPages)||1);
+ if(snapshot.providerSlug){
+  var provider=findProvider(snapshot.providerSlug);
+  if(provider)current.provider=provider;
+ }else if(snapshot.page!=="provider")current.provider=null;
+ var panel=ensurePanel();
+ showOnly(current.page);
+ panel.hidden=current.page==="home"||current.page==="sports";
+ navActive(current.page==="provider"?"provider":current.page);
+ if(current.page==="provider"&&current.provider){
+  var themes={"netflix":"116, 0, 12","max":"38, 28, 70","disney-plus":"7, 28, 68","prime-video":"5, 42, 78","apple-tv":"18, 20, 26","paramount-plus":"8, 36, 72","hulu":"10, 74, 52","peacock":"34, 22, 70"};
+  doc.body.style.setProperty("--bf-provider-rgb",themes[slug(current.provider)]||"92, 12, 28");
+ }else doc.body.style.removeProperty("--bf-provider-rgb");
+ ["genre","year","sort","rating","votes"].forEach(function(key){var el=$("bf-"+key);if(el)el.value=current.filters[key]||""});
+ doc.querySelectorAll(".bf-provider-tab").forEach(function(button){button.classList.toggle("active",button.getAttribute("data-media")===current.media)});
+ requestAnimationFrame(function(){
+  var app=$("app");
+  if(app&&Number.isFinite(Number(snapshot.appScrollTop)))app.scrollTo({top:Number(snapshot.appScrollTop),left:0,behavior:"instant"});
+  if(Number.isFinite(Number(snapshot.panelScrollTop)))panel.scrollTop=Number(snapshot.panelScrollTop);
+  window.scrollTo({top:Number(snapshot.windowScrollY)||0,left:0,behavior:"instant"});
+ });
+ return true;
+}
+window.FLIXTV_BROWSE_RESTORE=restoreRouteSnapshot;
 function ensurePanel(){var p=$("bf-route-page");if(p)return p;p=doc.createElement("section");p.id="bf-route-page";p.className="bf-page";p.hidden=true;var t=$("title-page");if(t&&t.parentNode)t.parentNode.insertBefore(p,t);else root.appendChild(p);return p}
 function setPanel(html){var p=ensurePanel();p.className="bf-page";p.innerHTML=html;p.hidden=false;return p}
 function navActive(page){doc.querySelectorAll(".desktop-nav [data-bf-page],.mobile-nav [data-bf-page]").forEach(function(el){el.classList.toggle("active",el.getAttribute("data-bf-page")===page)})}
@@ -383,7 +436,8 @@ function install(){
  else if(location.pathname==="/search")render("search",null,params.get("q")||"");
  else render("home");
  if(!intent&&location.pathname==="/")loadHomeExtras();
- window.addEventListener("popstate",function(){
+ window.addEventListener("popstate",function(event){
+  if(event.state&&event.state.bfSnapshot)return;
   var p=location.pathname,qs=new URLSearchParams(location.search);
   if(p==="/browse/movies")render("movies");
   else if(p==="/browse/tv")render("shows");
