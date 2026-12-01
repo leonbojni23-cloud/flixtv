@@ -2383,12 +2383,12 @@ window.addEventListener("popstate",async event=>{
  if($("player-modal").classList.contains("open"))closePlayer();
  const view=event.state?.flixView;
  const browseSnapshot=event.state?.bfSnapshot;
- if(browseSnapshot&&window.FLIXTV_BRIDGE?.restoreRouteSnapshot){
+ if(browseSnapshot&&window.FLIXTV_BROWSE_RESTORE){
   document.body.classList.remove("flxtv-movie-detail","flxtv-series-detail","flxtv-movie-overscroll-lock");
   setMovieGlobalAmbientSuppressed(false);syncMovieDetailHeader(false);
   $("title-page").hidden=true;
   await finishFlixLoading();
-  window.FLIXTV_BRIDGE.restoreRouteSnapshot(browseSnapshot);
+  window.FLIXTV_BROWSE_RESTORE(browseSnapshot);
   return;
  }
  if(view){
