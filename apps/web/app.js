@@ -2428,7 +2428,7 @@ document.addEventListener("click",event=>{
 window.addEventListener("popstate",async event=>{
  if($("player-modal").classList.contains("open"))closePlayer();
  const view=event.state?.flixView;
- const browseSnapshot=event.state?.bfSnapshot;
+ const browseSnapshot=event.state?.bfSnapshot||window.__FLIX_BROWSE_RETURN_SNAPSHOT;
  // These routes are already mounted in the DOM. Restore them immediately:
  // no loading overlay, network wait, or intermediate scroll-to-top frame.
  if(browseSnapshot&&window.FLIXTV_BROWSE_RESTORE){
@@ -2436,6 +2436,7 @@ window.addEventListener("popstate",async event=>{
   setMovieGlobalAmbientSuppressed(false);syncMovieDetailHeader(false);
   $("title-page").hidden=true;
   window.FLIXTV_BROWSE_RESTORE(browseSnapshot);
+  window.__FLIX_BROWSE_RETURN_SNAPSHOT=null;
   return;
  }
  if(view){
