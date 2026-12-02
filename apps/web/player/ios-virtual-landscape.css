@@ -124,10 +124,10 @@
    physical orientation. The provider viewport alone is rotated. */
 #player-modal.open.ios-player-active .player-actions{
   position:absolute!important;
-  top:calc(env(safe-area-inset-top,0px) + 5px)!important;
+  top:calc(env(safe-area-inset-top,0px) + 2px)!important;
   left:auto!important;
-  right:calc(env(safe-area-inset-right,0px) + 8px)!important;
-  right:max(8px,env(safe-area-inset-right,0px) + 8px)!important;
+  right:calc(env(safe-area-inset-right,0px) + 16px)!important;
+  right:max(16px,env(safe-area-inset-right,0px) + 16px)!important;
   bottom:auto!important;
   z-index:2147483005!important;
 }
@@ -135,16 +135,16 @@
   position:static!important;
   top:auto!important;
   left:auto!important;
-  width:36px!important;
-  height:36px!important;
-  min-width:36px!important;
-  min-height:36px!important;
-  max-width:36px!important;
-  max-height:36px!important;
+  width:28px!important;
+  height:28px!important;
+  min-width:28px!important;
+  min-height:28px!important;
+  max-width:28px!important;
+  max-height:28px!important;
 }
 #player-modal.open.ios-player-active .player-close svg{
-  width:18px!important;
-  height:18px!important;
+  width:14px!important;
+  height:14px!important;
   transform:rotate(90deg)!important;
   -webkit-transform:rotate(90deg)!important;
   transform-origin:center!important;
