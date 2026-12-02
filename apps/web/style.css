@@ -8102,3 +8102,11 @@ html.flxtv-player-active,body.flxtv-player-active{background:#000!important}
 @media(prefers-reduced-motion:reduce){
   #player-modal.open .player-actions #player-close{transition:none!important}
 }
+
+
+/* iOS player Back button: place it at the upper-right edge of the video. */
+#player-modal.open .player-actions{
+  top:calc(env(safe-area-inset-top,0px) + 16px)!important;
+  left:auto!important;
+  right:18px!important;
+}
