@@ -32,6 +32,8 @@ function captureRouteSnapshot(){
 }
 function saveRouteSnapshot(){
  var snapshot=captureRouteSnapshot(),state=Object.assign({},history.state||{});
+ // Keep an in-memory copy as a reliable fallback if another route mutates history.state.
+ window.__FLIX_BROWSE_RETURN_SNAPSHOT=snapshot;
  var legacy=snapshot.page==="provider"?"home":snapshot.page==="movies"?"movies":snapshot.page==="shows"?"shows":snapshot.page==="sports"?"sports":"home";
  state.bfRoute={page:snapshot.page,provider:snapshot.providerSlug};
  if(!state.flixView)state.flixView={page:legacy,sports:snapshot.page==="sports",search:false,scrollY:snapshot.windowScrollY};
@@ -60,12 +62,22 @@ function restoreRouteSnapshot(snapshot){
  }else doc.body.style.removeProperty("--bf-provider-rgb");
  ["genre","year","sort","rating","votes"].forEach(function(key){var el=$("bf-"+key);if(el)el.value=current.filters[key]||""});
  doc.querySelectorAll(".bf-provider-tab").forEach(function(button){button.classList.toggle("active",button.getAttribute("data-media")===current.media)});
- // Restore scroll synchronously before the browser paints the returned route.
- // Deferring this to requestAnimationFrame caused a visible flash at the top.
+ // Force the restored route's layout, then apply the saved offsets without smooth scrolling.
  var app=$("app");
- if(app&&Number.isFinite(Number(snapshot.appScrollTop)))app.scrollTop=Number(snapshot.appScrollTop);
+ if(app){
+  app.style.setProperty("scroll-behavior","auto","important");
+  void app.offsetHeight;
+  if(Number.isFinite(Number(snapshot.appScrollTop)))app.scrollTop=Number(snapshot.appScrollTop);
+ }
  if(Number.isFinite(Number(snapshot.panelScrollTop)))panel.scrollTop=Number(snapshot.panelScrollTop);
  window.scrollTo({top:Number(snapshot.windowScrollY)||0,left:0,behavior:"instant"});
+ // Safari may re-apply scroll anchoring after the hidden detail view is removed.
+ requestAnimationFrame(function(){
+  if(app&&Number.isFinite(Number(snapshot.appScrollTop)))app.scrollTop=Number(snapshot.appScrollTop);
+  if(Number.isFinite(Number(snapshot.panelScrollTop)))panel.scrollTop=Number(snapshot.panelScrollTop);
+  window.scrollTo({top:Number(snapshot.windowScrollY)||0,left:0,behavior:"instant"});
+  if(app)app.style.removeProperty("scroll-behavior");
+ });
  return true;
 }
 window.FLIXTV_BROWSE_RESTORE=restoreRouteSnapshot;
