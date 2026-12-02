@@ -238,14 +238,12 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
       material.uniforms.uResolution.value.set(width * pixelRatio, height * pixelRatio);
     };
     let playerFocused = false;
-    let scrolling = false;
-    let scrollIdleTimer = 0;
     let pageObserver = null;
     const homePage = () => {
       const page = document.getElementById("home-page");
       return !page || !page.hidden;
     };
-    const canAnimate = () => !disposed && !document.hidden && !document.getElementById("brand-intro") && !playerFocused && !scrolling && homePage();
+    const canAnimate = () => !disposed && !document.hidden && !document.getElementById("brand-intro") && !playerFocused && homePage();
     const stopRender = () => {
       if (raf) cancelAnimationFrame(raf);
       raf = 0;
@@ -255,19 +253,10 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
       last = 0;
       raf = requestAnimationFrame(render);
     };
-    const pauseForScroll = () => {
-      scrolling = true;
-      stopRender();
-      clearTimeout(scrollIdleTimer);
-      scrollIdleTimer = setTimeout(() => {
-        scrolling = false;
-        startRender();
-      }, 520);
-    };
     const render = now => {
       if (!canAnimate()) { raf = 0; return; }
       raf = requestAnimationFrame(render);
-      if (now - last < 50) return;
+      if (now - last < 33) return;
       const delta = last ? Math.min((now - last) / 1000, 0.06) : 0.032;
       last = now;
       if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) elapsed += delta;
@@ -281,9 +270,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     resize();
     readPalette();
     window.addEventListener("resize", resize, { passive: true });
-    const appScroller = document.getElementById("app");
-    if (appScroller) appScroller.addEventListener("scroll", pauseForScroll, { passive: true });
-    window.addEventListener("scroll", pauseForScroll, { passive: true });
+
     const homeNode = document.getElementById("home-page");
     if (homeNode && "MutationObserver" in window) {
       pageObserver = new MutationObserver(() => {
@@ -316,11 +303,8 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     window.__FLIXTV_WEBGL_SMOKE__ = { renderer, canvas, dispose() {
       disposed = true;
       stopRender();
-      clearTimeout(scrollIdleTimer);
       pageObserver?.disconnect();
       window.removeEventListener("resize", resize);
-      appScroller?.removeEventListener("scroll", pauseForScroll);
-      window.removeEventListener("scroll", pauseForScroll);
       material.dispose();
       renderer.dispose();
       canvas.remove();
