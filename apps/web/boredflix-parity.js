@@ -60,12 +60,12 @@ function restoreRouteSnapshot(snapshot){
  }else doc.body.style.removeProperty("--bf-provider-rgb");
  ["genre","year","sort","rating","votes"].forEach(function(key){var el=$("bf-"+key);if(el)el.value=current.filters[key]||""});
  doc.querySelectorAll(".bf-provider-tab").forEach(function(button){button.classList.toggle("active",button.getAttribute("data-media")===current.media)});
- requestAnimationFrame(function(){
-  var app=$("app");
-  if(app&&Number.isFinite(Number(snapshot.appScrollTop)))app.scrollTo({top:Number(snapshot.appScrollTop),left:0,behavior:"instant"});
-  if(Number.isFinite(Number(snapshot.panelScrollTop)))panel.scrollTop=Number(snapshot.panelScrollTop);
-  window.scrollTo({top:Number(snapshot.windowScrollY)||0,left:0,behavior:"instant"});
- });
+ // Restore scroll synchronously before the browser paints the returned route.
+ // Deferring this to requestAnimationFrame caused a visible flash at the top.
+ var app=$("app");
+ if(app&&Number.isFinite(Number(snapshot.appScrollTop)))app.scrollTop=Number(snapshot.appScrollTop);
+ if(Number.isFinite(Number(snapshot.panelScrollTop)))panel.scrollTop=Number(snapshot.panelScrollTop);
+ window.scrollTo({top:Number(snapshot.windowScrollY)||0,left:0,behavior:"instant"});
  return true;
 }
 window.FLIXTV_BROWSE_RESTORE=restoreRouteSnapshot;

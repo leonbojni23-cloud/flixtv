@@ -2426,29 +2426,30 @@ document.addEventListener("click",event=>{
  else location.assign("/");
 });
 window.addEventListener("popstate",async event=>{
- startFlixLoading();
  if($("player-modal").classList.contains("open"))closePlayer();
  const view=event.state?.flixView;
  const browseSnapshot=event.state?.bfSnapshot;
+ // These routes are already mounted in the DOM. Restore them immediately:
+ // no loading overlay, network wait, or intermediate scroll-to-top frame.
  if(browseSnapshot&&window.FLIXTV_BROWSE_RESTORE){
   document.body.classList.remove("flxtv-movie-detail","flxtv-series-detail","flxtv-movie-overscroll-lock");
   setMovieGlobalAmbientSuppressed(false);syncMovieDetailHeader(false);
   $("title-page").hidden=true;
-  await finishFlixLoading();
   window.FLIXTV_BROWSE_RESTORE(browseSnapshot);
   return;
  }
  if(view){
-  const targetRoot=view.page==="home"?$("home-page"):view.page==="movies"?$("movies-page"):view.page==="shows"?$("shows-page"):$("sports-page");
-  await waitForFlixVisualReady(targetRoot);
-  await finishFlixLoading();
   document.body.classList.remove("flxtv-movie-detail","flxtv-series-detail","flxtv-movie-overscroll-lock");
   setMovieGlobalAmbientSuppressed(false);syncMovieDetailHeader(false);
+  const appScroller=$("app");
+  if(appScroller&&Number.isFinite(Number(view.appScrollTop)))appScroller.scrollTop=Number(view.appScrollTop);
+  window.scrollTo({top:view.scrollY||0,left:0,behavior:"instant"});
   $("title-page").hidden=true;$("catalog").hidden=false;$("sports-page").hidden=!view.sports;
   $("hero").hidden=view.page!=="home";$("home-page").hidden=view.page!=="home";$("movies-page").hidden=view.page!=="movies";$("shows-page").hidden=view.page!=="shows";$("search-page").hidden=!view.search;
   document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x.dataset.page===view.page));
-  requestAnimationFrame(()=>window.scrollTo({top:view.scrollY||0,left:0,behavior:"instant"}));return;
+  return;
  }
+ startFlixLoading();
  if(location.pathname.replace(/\/$/,"")==="/sports")await openPage("sports",false);
  else if(location.pathname==="/")await openPage("home",false);
  else await resolveTitleRoute();
