@@ -125,8 +125,9 @@
 #player-modal.open.ios-player-active .player-actions{
   position:absolute!important;
   top:calc(env(safe-area-inset-top,0px) + 12px)!important;
-  left:calc(env(safe-area-inset-left,0px) + 12px)!important;
-  right:auto!important;
+  left:auto!important;
+  right:calc(env(safe-area-inset-right,0px) + 12px)!important;
+  right:max(12px,env(safe-area-inset-right,0px) + 12px)!important;
   bottom:auto!important;
   z-index:2147483005!important;
 }
@@ -145,10 +146,20 @@
   }
 }
 
-/* The FLIXTV overlay back button and resolver/loading label are intentionally
-   removed from the viewing experience. */
-#player-modal.open .player-actions .player-close,
+/* Keep the FLIXTV Back button available above the rotated player.
+   Only the resolver status label is removed from the viewing experience. */
 #player-modal.open .player-loading-status{
   display:none!important;
+}
+#player-modal.open.ios-player-active .player-actions .player-close{
+  display:grid!important;
+  opacity:0!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+}
+#player-modal.open.ios-player-active.controls-visible .player-actions .player-close{
+  opacity:1!important;
+  visibility:visible!important;
+  pointer-events:auto!important;
 }
 
