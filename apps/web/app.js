@@ -2370,7 +2370,54 @@ async function leavePlayer(){
   await openTitlePage(item,false,false);
  }
 }
+
+/* iOS-style edge swipe Back: only navigate through FLIXTV-owned history entries. */
 history.scrollRestoration="manual";
+(()=>{
+ const nativePushState=history.pushState.bind(history);
+ const nativeReplaceState=history.replaceState.bind(history);
+ let internalDepth=0;
+ const currentState=history.state&&typeof history.state==="object"?{...history.state,__flixInternal:true}:{__flixInternal:true};
+ nativeReplaceState(currentState,"",location.href);
+ history.pushState=function(state,title,url){
+  const next=state&&typeof state==="object"?{...state,__flixInternal:true}:{__flixInternal:true};
+  const result=nativePushState(next,title,url);
+  internalDepth++;
+  return result;
+ };
+ window.addEventListener("popstate",()=>{internalDepth=Math.max(0,internalDepth-1)});
+ let start=null,claimed=false;
+ const edgeSize=26,swipeDistance=82,verticalTolerance=68;
+ const blockedTarget=target=>!!(target&&target.closest&&target.closest(
+  'input,textarea,select,button,a,[contenteditable="true"],[role="dialog"],.modal.open,.settings-modal.open,#profile-picker:not([hidden]),#profile-menu,.poster-row,.bf-service-rail,.bf-filterbar,.player-modal'
+ ));
+ window.addEventListener("touchstart",event=>{
+  if(event.touches.length!==1||$("player-modal")?.classList.contains("open")){start=null;return}
+  const touch=event.touches[0];
+  if(touch.clientX>edgeSize||blockedTarget(event.target)){start=null;return}
+  start={x:touch.clientX,y:touch.clientY,id:touch.identifier};
+  claimed=false;
+ },{passive:true});
+ window.addEventListener("touchmove",event=>{
+  if(!start||event.touches.length!==1)return;
+  const touch=event.touches[0];
+  if(touch.identifier!==start.id)return;
+  const dx=touch.clientX-start.x,dy=touch.clientY-start.y;
+  if(dx<0||Math.abs(dy)>verticalTolerance){start=null;return}
+  if(dx>=swipeDistance&&Math.abs(dy)<=verticalTolerance)claimed=true;
+ },{passive:true});
+ const finishGesture=()=>{
+  if(claimed&&internalDepth>0){
+   claimed=false;start=null;
+   history.back();
+   return;
+  }
+  start=null;claimed=false;
+ };
+ window.addEventListener("touchend",finishGesture,{passive:true});
+ window.addEventListener("touchcancel",()=>{start=null;claimed=false},{passive:true});
+})();
+
 document.addEventListener("click",event=>{
  const back=event.target.closest("[data-title-home]");
  if(!back)return;
