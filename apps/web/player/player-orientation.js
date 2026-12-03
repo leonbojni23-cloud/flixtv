@@ -38,7 +38,12 @@ function sync(){
  setVar(modal,"--flxtv-ios-vv-height",viewport.height);
  setVar(modal,"--flxtv-ios-vv-left",viewport.left);
  setVar(modal,"--flxtv-ios-vv-top",viewport.top);
- wrapper.classList.toggle("ios-virtual-landscape",viewport.height>viewport.width);
+ // BingeAPI owns its video controls inside a cross-origin iframe. Rotating that
+ // iframe with FLIXTV's virtual-landscape layer can interfere with iOS Safari's
+ // native video-fullscreen handoff. Keep the iframe in the real viewport and
+ // let the provider request native fullscreen from its own trusted tap.
+ const isBingeAPI=modal.classList.contains("bingeapi-player");
+ wrapper.classList.toggle("ios-virtual-landscape",!isBingeAPI&&viewport.height>viewport.width);
 }
 function cssFullscreen(modal){
  modal.classList.add("css-fullscreen");
