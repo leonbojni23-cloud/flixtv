@@ -1331,7 +1331,7 @@ window.addEventListener("flxtv:player-error",event=>{
  }
  function showAddProfileEditor(tile,presetName=""){
   if(watchProfiles.length>=8){notice("Mund të krijosh deri në 8 profile.");return}
-  if(tile.dataset.editorOpen==="true"&&tile.dataset.editorStep==="name")return;
+  if(tile.dataset.editorOpen==="true")return;
   tile.dataset.editorOpen="true";tile.dataset.editorStep="name";tile.dataset.noI18n="true";
   tile.classList.add("profile-add-editing");tile.removeAttribute("role");tile.removeAttribute("tabindex");
   const uiLang=window.FlixLocale?.getLanguage?.()||"sq";
