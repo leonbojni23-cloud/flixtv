@@ -2733,6 +2733,7 @@ async function openResolvedPlayback(item,season,episode,button=null,resumeTime=0
   // BingeAPI explicitly requires an unsandboxed iframe. Its own fullscreen button
   // and player scripts can be blocked by iframe sandboxing, especially in Safari.
   frame.removeAttribute("sandbox");
+  $("player-modal").classList.add("bingeapi-player");
   $("resolved-video").hidden=true;$("player-quality-select").hidden=true;
   const subtitleToolbar=$("subtitle-toolbar");if(subtitleToolbar)subtitleToolbar.hidden=true;
   modal("player-modal",true);
@@ -2808,7 +2809,7 @@ function closePlayer(){
   $("player-modal").classList.remove("ios-landscape-layout");
   playbackOpenId++;cinesrcResolveRequestId++;subtitleLookupRequest++;
   window.FlixPlaybackProgress?.stop();window.FlixCineSRC?.close();window.FlixPlayerOrientation?.exitFullscreen();
-  $("player-modal").classList.remove("css-fullscreen");hidePlayerControls();clearTimeout(introTimer);
+  $("player-modal").classList.remove("css-fullscreen","bingeapi-player");hidePlayerControls();clearTimeout(introTimer);
   stopResolvedVideo();currentPlayback=null;
   if(playbackReturnToTitlePage){$("title-page").hidden=false;$("catalog").hidden=true;$("hero").hidden=true;playbackReturnToTitlePage=false}
   $("content-intro").classList.remove("show");$("content-intro").setAttribute("aria-hidden","true");
