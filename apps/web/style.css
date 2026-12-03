@@ -8110,3 +8110,8 @@ html.flxtv-player-active,body.flxtv-player-active{background:#000!important}
   left:auto!important;
   right:18px!important;
 }
+
+
+/* BingeAPI fullscreen control must receive its own taps. The legacy blocker
+   was created for rotated CineSRC controls and covered this iframe corner. */
+.player-modal.bingeapi-player #cinesrc-fullscreen-blocker{display:none!important;pointer-events:none!important;}
