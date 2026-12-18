@@ -489,6 +489,40 @@ function genreIconMarkup(id){
 function genreMarkup(genres){
  return (genres||[]).slice(0,4).map(g=>'<span class="movie-genre-item" data-genre-id="'+Number(g.id)+'">'+genreIconMarkup(g.id)+'<span>'+escapeHtml(g.name)+'</span></span>').join('');
 }
+function renderHeroGenres(item){
+ const target=$("hero-genre");
+ if(!target)return false;
+ const rawIds=Array.isArray(item.genre_ids)?item.genre_ids:(Array.isArray(item.genres)?item.genres.map(g=>g.id):[]);
+ const ids=[];
+ rawIds.forEach(value=>{
+  const id=Number(value);
+  if(Number.isFinite(id)&&genreSq[id]&&genreIconPaths[id]&&!ids.includes(id)&&ids.length<2)ids.push(id);
+ });
+ const fragment=document.createDocumentFragment();
+ ids.forEach((id,index)=>{
+  if(index){
+   const separator=document.createElement("span");
+   separator.className="hero-genre-separator";
+   separator.textContent="·";
+   separator.setAttribute("aria-hidden","true");
+   fragment.appendChild(separator);
+  }
+  const entry=document.createElement("span");
+  entry.className="hero-genre-entry";
+  entry.setAttribute("data-genre-id",String(id));
+  const icon=document.createElement("span");
+  icon.className="hero-genre-icon";
+  icon.setAttribute("aria-hidden","true");
+  icon.innerHTML=genreIconMarkup(id);
+  const label=document.createElement("span");
+  label.className="hero-genre-label";
+  label.textContent=genreSq[id];
+  entry.append(icon,label);
+  fragment.appendChild(entry);
+ });
+ target.replaceChildren(fragment);
+ return ids.length>0;
+}
  function updateHeroDots(){
  const container=$("hero-dots");
  if(!container)return;
@@ -793,7 +827,9 @@ function showHero(index){
    const releaseYear=year(item);
    $("hero-year").textContent=releaseYear;
    $("hero-year-item").hidden=!releaseYear;
-   const hasGenres=renderHeroGenres(item);
+   let hasGenres=false;
+   try{hasGenres=renderHeroGenres(item)}
+   catch(error){console.warn("[FLIXTV] Hero genres failed:",error);$("hero-genre").replaceChildren()}
    $("hero-genre-item").hidden=!hasGenres;
    $("hero-eyebrow").hidden=true;
    $("hero-play").onclick=()=>{
