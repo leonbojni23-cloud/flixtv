@@ -1554,58 +1554,6 @@ function navigateToTitle(item){
  // page, scroll position and active tab are saved for the detail Back button.
  openTitlePage(item,location.pathname!==pageUrl(item),false);
 }
-let titleYoutubePlayer=null;
-function setTitleYoutubeButton(playing){
- const button=document.querySelector(".yt-play-toggle");if(!button)return;
- button.innerHTML=playing
-  ?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>'
-  :'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
- button.setAttribute("aria-label",playing?"Pusho videon":"Luaj videon");
- button.setAttribute("aria-pressed",String(!playing));
-}
-function setTitleYoutubeMuteButton(muted){
- const button=document.querySelector(".yt-mute-toggle");if(!button)return;
- button.innerHTML=muted
-  ?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="m16 9 5 6m0-6-5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
-  :'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 9a5 5 0 0 1 0 6m2.5-8.5a8.5 8.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
- button.setAttribute("aria-label",muted?"Aktivizo zërin":"Çaktivizo zërin");
- button.setAttribute("aria-pressed",String(!muted));
-}
-function initTitleYoutubeControls(){
- const host=$("yt-title-trailer"),playButton=document.querySelector(".yt-play-toggle"),muteButton=document.querySelector(".yt-mute-toggle");
- if(!host||!playButton||!muteButton)return;
- let player=null,playing=true,muted=true;
- const updatePlay=()=>setTitleYoutubeButton(playing);
- const updateMute=()=>setTitleYoutubeMuteButton(muted);
- const getPlayer=async()=>{
-  if(player)return player;
-  if(typeof host.getYTPlayer!=="function")throw new Error("Lite YouTube API nuk u ngarkua");
-  player=await host.getYTPlayer();
-  if(!player)throw new Error("YouTube player nuk u krijua");
-  titleYoutubePlayer=player;
-  try{player.mute()}catch(_){}
-  muted=true;updateMute();
-  return player;
- };
- playButton.onclick=async event=>{
-  event.preventDefault();event.stopPropagation();
-  try{const p=await getPlayer();if(playing){p.pauseVideo();playing=false}else{p.playVideo();playing=true}updatePlay()}
-  catch(error){console.warn("Lite YouTube playback command failed",error)}
- };
- muteButton.onclick=async event=>{
-  event.preventDefault();event.stopPropagation();
-  try{const p=await getPlayer();if(muted){p.unMute();muted=false;if(p.getPlayerState()!==1)p.playVideo()}else{p.mute();muted=true}updateMute()}
-  catch(error){console.warn("Lite YouTube audio command failed",error)}
- };
- updatePlay();updateMute();
- const activate=()=>{
-  host.click();
-  getPlayer().then(p=>{try{p.mute();muted=true;updateMute();p.playVideo();playing=true;updatePlay()}catch(_){} })
-   .catch(error=>console.warn("Lite YouTube initialization failed",error));
- };
- if(customElements.get("lite-youtube"))activate();
- else customElements.whenDefined("lite-youtube").then(activate);
-}
 function movieTitlePageMarkup(d){
  const genres=(d.genres||[]).slice(0,4);
  const director=(d.credits?.crew||[]).find(person=>person.job==="Director");
@@ -1893,22 +1841,6 @@ async function hydrateTitlePage(item,push=false,playMode=false){
  try{
   const k=kind(item),d=await prefetchTitle(item);
   const titleVideosPromise=loadTitleVideos(item,d).catch(error=>{console.warn("Trailer lookup failed",error);return d});
-  const imdbId=d.external_ids?.imdb_id;
-  if(imdbId){
-   fetch("/api/imdb-videos.js?id="+encodeURIComponent(imdbId)).then(response=>response.ok?response.json():null).then(imdbData=>{
-    if(imdbData&&Array.isArray(imdbData.videos)&&titlePageItem&&Number(titlePageItem.id)===Number(item.id)){
-     d.imdbVideos=imdbData;
-     const video=imdbData.videos.find(v=>(v.type||"").toLowerCase()==="trailer"&&Array.isArray(v.playback)&&v.playback.some(p=>p.url&&["MP4","M3U8"].includes(String(p.format||"").toUpperCase())));
-     const source=video?.playback?.find(p=>String(p.format||"").toUpperCase()==="MP4"&&p.url)||video?.playback?.find(p=>String(p.format||"").toUpperCase()==="M3U8"&&p.url);
-     const cover=$("title-page")?.querySelector(".title-page-cover");
-     if(source&&cover&&titlePageItem&&Number(titlePageItem.id)===Number(item.id)){
-      const preview=document.createElement("video");preview.className="title-page-imdb-video";preview.autoplay=true;preview.muted=true;preview.playsInline=true;preview.loop=true;preview.preload="metadata";
-      if(typeof video.thumbnail==="string")preview.poster=video.thumbnail;
-      const sourceNode=document.createElement("source");sourceNode.src=source.url;sourceNode.type=String(source.format).toUpperCase()==="M3U8"?"application/vnd.apple.mpegurl":"video/mp4";preview.append(sourceNode);cover.replaceChildren(preview);
-     }
-    }
-   }).catch(()=>{});
-  }
   d.overviewSq=String(d.overview||"");
   getAlbanianOverview(d,k).then(translated=>{
    if(!translated||!titlePageItem||Number(titlePageItem.id)!==Number(item.id))return;
@@ -1935,7 +1867,6 @@ async function hydrateTitlePage(item,push=false,playMode=false){
   syncMovieDetailHeader(isMovieDetail||isSeriesDetail,isSeriesDetail?"shows":"movies");
   if(isMovieDetail)hydrateMovieDetailExtras(titlePageItem,d,titleVideosPromise).catch(error=>console.warn("Movie detail extras failed",error));
   if(isSeriesDetail)hydrateSeriesDetailExtras(titlePageItem,d,titleVideosPromise).catch(error=>console.warn("Series detail extras failed",error));
-  initTitleYoutubeControls();
   document.body.classList.remove("no-scroll");
   if(k==="tv")loadTitleEpisodes();
   const canResume=savedIsResumable&&(k==="movie"||(Number(savedForTitle.season)===titlePageSeason&&Number(savedForTitle.episode)===titlePageEpisode));
@@ -2041,22 +1972,8 @@ async function loadTitleEpisodes(){
   })();
  }catch(e){if(isCurrent())notice("Episodet nuk u ngarkuan: "+e.message)}
 }
-function stopTitlePagePreview(){
- const nativePreview=document.querySelector(".title-page-imdb-video");
- if(nativePreview){try{nativePreview.pause();nativePreview.currentTime=0}catch(_){}}
- const youtubeHost=$("yt-title-trailer");
- const stopYoutube=player=>{
-  if(!player)return;
-  try{player.pauseVideo();player.stopVideo()}catch(_){}
- };
- if(titleYoutubePlayer)stopYoutube(titleYoutubePlayer);
- else if(youtubeHost&&typeof youtubeHost.getYTPlayer==="function"){
-  youtubeHost.getYTPlayer().then(stopYoutube).catch(()=>{});
- }
-}
 function startTitlePlayback(season,episode){
   if(!titlePageItem)return;
-  stopTitlePagePreview();
   const saved=getSavedProgress(titlePageItem);
   const sameEpisode=kind(titlePageItem)!=="tv"||
     (Number(saved?.season||0)===Number(season||1)&&Number(saved?.episode||0)===Number(episode||1));

@@ -1005,10 +1005,6 @@ html.deep-route-loading::after{
 .title-page-cover .title-page-preview,.title-page-cover .title-page-preview iframe{pointer-events:auto!important}
 
 
-/* Native IMDb trailer player, constrained to the cover frame. */
-.title-page-cover .title-page-imdb-video{display:block;width:100%;height:100%;object-fit:cover;background:#05070b}
-.title-page-cover .title-page-preview:has(.title-page-imdb-video){pointer-events:auto!important}
-.title-page-cover .title-page-imdb-video::-webkit-media-controls{opacity:1}
 
 /* YouTube title trailer: FLIXTV-owned minimal controls. */
 .title-page-cover .youtube-custom-preview{pointer-events:auto!important;position:absolute!important;inset:0!important;overflow:hidden!important;background:#05070b}

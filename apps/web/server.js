@@ -34,7 +34,6 @@ const API_HANDLERS = new Set([
   "tmdb.js",
   "tmdb-image.js",
   "translate.js",
-  "imdb-videos.js",
   "sports.js",
   "pwa-icon.js"
 ]);

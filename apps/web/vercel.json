@@ -35,10 +35,6 @@
       "use": "@vercel/node"
     },
     {
-      "src": "api/imdb-videos.js",
-      "use": "@vercel/node"
-    },
-    {
       "src": "api/pwa-icon.js",
       "use": "@vercel/node"
     },

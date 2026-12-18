@@ -15,7 +15,7 @@ BingeAPI embeds are built from TMDB IDs:
 - Movies: `https://bingeapi.st/embed/movie/{tmdbId}`
 - Episodes: `https://bingeapi.st/embed/tv/{tmdbId}/{season}/{episode}`
 
-The web and webOS integrations use BingeAPI's own subtitle, resume, episode progression, and internal server failover features. There is no CineSRC, Videasy, StreamIMDb, YapGrid, HLS resolver, or alternate movie/series player fallback.
+The web and webOS integrations use BingeAPI's own subtitle, resume, episode progression, and internal server failover features. There is no alternate movie/series player, external video resolver, or provider fallback.
 
 The separate live-sports page is an independent feature and is not used as a movie/series provider.
 

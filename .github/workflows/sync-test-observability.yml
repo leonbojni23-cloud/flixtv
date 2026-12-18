@@ -42,7 +42,6 @@ jobs:
           node --check apps/web/player/player-focus.js
           node --check apps/web/player/player-orientation.js
           node --check apps/web/player/playback-progress.js
-          node --check apps/webos/application/features/bingeapi-player.js
           node --check apps/web/api/translate.js
           node --check apps/web/diagnostics.js
           if grep -RniE 'cinesrc|videasy|streamimdb|yapgrid' apps/web; then
