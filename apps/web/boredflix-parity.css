@@ -3,7 +3,6 @@
 @media(min-width:768px){:root{--bf-gutter:56px}}
 html,body{height:auto!important;min-height:100%!important;overflow-x:hidden!important;overflow-y:auto!important;background:var(--bf-bg)!important}html{scroll-behavior:smooth}body{position:relative!important;color:#fff!important}
 body.bf-reference-mode{font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-body.bf-reference-mode #app-ambient{display:none!important}
 body.bf-reference-mode .topbar{position:fixed!important;inset:0 0 auto!important;height:auto!important;min-height:64px;padding:15px var(--bf-gutter)!important;display:flex;align-items:center;gap:18px;z-index:80;background:linear-gradient(180deg,rgba(8,9,13,.92),rgba(8,9,13,.5))!important;border:0!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
 body.bf-reference-mode .brand{font-size:25px;letter-spacing:-1.6px;font-weight:900;flex:0 0 auto}
 body.bf-reference-mode .desktop-nav{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;display:flex!important;align-items:center;gap:4px;padding:5px!important;border:1px solid rgba(255,255,255,.09);border-radius:999px;background:rgba(255,255,255,.065)!important;box-shadow:0 10px 40px rgba(0,0,0,.35);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
@@ -211,7 +210,6 @@ body.bf-reference-mode .top10-card:focus-visible{outline:2px solid #fcd34d;outli
 @media(hover:hover) and (pointer:fine){body.bf-reference-mode .poster-card:hover .poster-hover,body.bf-reference-mode .top10-card:hover .top10-overlay{opacity:1}body.bf-reference-mode .poster-card:hover .poster-art>img{transform:scale(1.045)}}
 @media(hover:none){body.bf-reference-mode .poster-hover{opacity:0}body.bf-reference-mode .poster-card:active .poster-hover{opacity:1}.bf-grid-hover{opacity:0}.bf-grid-card:active .bf-grid-hover{opacity:1}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.bf-fluid-canvas,.bf-motion-fallback{display:none!important}}
-
 
 /* 2026-11 responsive polish: stable Top 10 spacing, horizontal Continue Watching,
    readable ratings, compact library cards and a real Surprise Me selection. */
@@ -637,7 +635,6 @@ html.bf-inner-route #hero{display:none!important}
   }
 }
 
-
 /* 2026-11-21 — home reference alignment: unified navigation, warmer backdrop and tighter Top 10 rhythm. */
 body.bf-reference-mode{
   background:
@@ -847,7 +844,6 @@ body.bf-reference-mode #home-page .top10-art{
   body.bf-reference-mode .header-controls,
   body.bf-reference-mode .desktop-nav .nav-link{transition:none!important}
 }
-
 
 /* FLIXTV home: detailed BoredFlix reference alignment. */
 @media (min-width: 1100px) {
@@ -1282,7 +1278,6 @@ body.bf-reference-mode #home-page .top10-art{
   body.bf-reference-mode .desktop-nav .nav-link { transition: none !important; }
 }
 
-
 /* FLIXTV refinement: reduce overscaled navigation and hero controls. */
 @media (min-width: 1100px) {
   body.bf-reference-mode .header-controls {
@@ -1390,18 +1385,6 @@ body.bf-reference-mode #home-page .top10-art{
     max-width: 250px !important;
   }
 }
-
-/* Film-coloured smoke: two slow layers follow the dominant colours of each hero cover. */
-html, body, body.bf-reference-mode {
-  background-color: rgb(var(--hero-background-rgb, 8,9,13)) !important;
-}
-body.bf-reference-mode {
-  background-image:
-    radial-gradient(ellipse at 18% 26%,rgb(var(--hero-smoke-one, 80,92,110) / .11),transparent 46%),
-    radial-gradient(ellipse at 82% 15%,rgb(var(--hero-smoke-two, 74,82,105) / .09),transparent 43%) !important;
-  background-attachment: fixed !important;
-  background-repeat: no-repeat !important;
-}
 body.bf-reference-mode #home-page { background: transparent !important; }
 body.bf-reference-mode #hero.hero::before,
 body.bf-reference-mode #hero.hero::after {
@@ -1412,48 +1395,10 @@ body.bf-reference-mode #hero.hero::after {
   z-index: 1 !important;
   pointer-events: none !important;
 }
-body.bf-reference-mode #hero.hero::before {
-  background:
-    radial-gradient(ellipse 36% 34% at 18% 48%,rgb(var(--hero-smoke-one, 80,92,110) / .28) 0%,transparent 76%),
-    radial-gradient(ellipse 43% 38% at 55% 32%,rgb(var(--hero-smoke-two, 74,82,105) / .22) 0%,transparent 78%),
-    radial-gradient(ellipse 38% 46% at 82% 66%,rgb(var(--hero-smoke-three, 95,82,111) / .19) 0%,transparent 78%);
-  filter: blur(34px) saturate(1.15);
-  mix-blend-mode: screen;
-  opacity: .86;
-  transform: translate3d(-2%,0,0) scale(1.03);
-  animation: flix-hero-smoke-drift-a 46s ease-in-out infinite alternate;
-}
-body.bf-reference-mode #hero.hero::after {
-  background:
-    radial-gradient(ellipse 31% 38% at 36% 70%,rgb(var(--hero-smoke-two, 74,82,105) / .20) 0%,transparent 78%),
-    radial-gradient(ellipse 42% 30% at 73% 30%,rgb(var(--hero-smoke-one, 80,92,110) / .18) 0%,transparent 80%),
-    linear-gradient(0deg,rgb(var(--hero-background-rgb, 8,9,13) / .90) 0%,transparent 48%);
-  filter: blur(42px);
-  mix-blend-mode: screen;
-  opacity: .72;
-  transform: translate3d(2%,1%,0) scale(1.02);
-  animation: flix-hero-smoke-drift-b 62s ease-in-out infinite alternate;
-}
-body.bf-reference-mode #hero .hero-backdrop::after {
-  background:
-    linear-gradient(90deg,rgb(var(--hero-background-rgb, 8,9,13) / .67) 0%,rgb(var(--hero-background-rgb, 8,9,13) / .36) 29%,rgb(var(--hero-background-rgb, 8,9,13) / .10) 61%,transparent 82%),
-    linear-gradient(0deg,rgb(var(--hero-background-rgb, 8,9,13) / .94) 0%,rgb(var(--hero-background-rgb, 8,9,13) / .34) 37%,transparent 76%) !important;
-}
-@keyframes flix-hero-smoke-drift-a {
-  0% { transform: translate3d(-3%,1%,0) scale(1.02); }
-  50% { transform: translate3d(1%,-2%,0) scale(1.07); }
-  100% { transform: translate3d(3%,1.5%,0) scale(1.04); }
-}
-@keyframes flix-hero-smoke-drift-b {
-  0% { transform: translate3d(2%,-1%,0) scale(1.04); }
-  50% { transform: translate3d(-2%,1.5%,0) scale(1.08); }
-  100% { transform: translate3d(1%,2%,0) scale(1.03); }
-}
 @media (prefers-reduced-motion: reduce) {
   body.bf-reference-mode #hero.hero::before,
   body.bf-reference-mode #hero.hero::after { animation: none !important; }
 }
-
 
 /* 2026-11-21 hero refinement: lift the full title/action group and render film-tinted smoke as independent layers. */
 body.bf-reference-mode #hero.hero::before,
@@ -1461,54 +1406,12 @@ body.bf-reference-mode #hero.hero::after {
   content: none !important;
   display: none !important;
 }
-body.bf-reference-mode #hero .hero-smoke-stage {
-  position: absolute !important;
-  inset: -18% -14% !important;
-  z-index: 2 !important;
-  display: block !important;
-  overflow: visible !important;
-  pointer-events: none !important;
-  isolation: isolate;
-}
-body.bf-reference-mode #hero .hero-smoke-layer {
-  position: absolute !important;
-  inset: -7% !important;
-  display: block !important;
-  opacity: 0;
-  background-repeat: no-repeat !important;
-  background-position: center !important;
-  background-size: 125% 125% !important;
-  filter: blur(42px) saturate(1.42) !important;
-  mix-blend-mode: screen !important;
-  transform-origin: 50% 50%;
-  will-change: transform, opacity;
-  transition: opacity 8s cubic-bezier(.22,.61,.36,1) !important;
-}
-body.bf-reference-mode #hero .hero-smoke-layer-a {
-  animation: flix-hero-smoke-flow-a 43s ease-in-out infinite alternate;
-}
-body.bf-reference-mode #hero .hero-smoke-layer-b {
-  animation: flix-hero-smoke-flow-b 57s ease-in-out infinite alternate;
-}
-body.bf-reference-mode #hero .hero-smoke-layer.is-active {
-  opacity: .82 !important;
-}
 body.bf-reference-mode #hero .hero-content {
   position: relative !important;
   z-index: 4 !important;
 }
 body.bf-reference-mode #hero .hero-dots {
   z-index: 5 !important;
-}
-@keyframes flix-hero-smoke-flow-a {
-  0% { transform: translate3d(-3.5%,1.5%,0) scale(1.02) rotate(-1deg); }
-  50% { transform: translate3d(1.5%,-2%,0) scale(1.10) rotate(1.5deg); }
-  100% { transform: translate3d(4%,1%,0) scale(1.06) rotate(-.5deg); }
-}
-@keyframes flix-hero-smoke-flow-b {
-  0% { transform: translate3d(3%,-1.5%,0) scale(1.05) rotate(1deg); }
-  50% { transform: translate3d(-2%,2%,0) scale(1.12) rotate(-1.2deg); }
-  100% { transform: translate3d(1.5%,2.5%,0) scale(1.04) rotate(.8deg); }
 }
 @media (min-width: 1100px) {
   body.bf-reference-mode #hero.hero { padding-bottom: calc(8vh + 56px) !important; }
@@ -1519,65 +1422,12 @@ body.bf-reference-mode #hero .hero-dots {
 @media (max-width: 767px) {
   body.bf-reference-mode #hero.hero { padding-bottom: calc(12vh + 42px) !important; }
 }
-@media (prefers-reduced-motion: reduce) {
-  body.bf-reference-mode #hero .hero-smoke-layer { animation: none !important; transition: none !important; }
-}
-
 
 /* BoredFlix-inspired Home atmosphere: keep the active cover's colour and smoke
    flowing behind Browse by Service and Top 10 instead of ending at the Hero. */
 html { background: #08090d !important; }
-body.bf-reference-mode {
-  background-color: transparent !important;
-  background-image:
-    radial-gradient(ellipse at 18% 24%, rgb(var(--hero-smoke-one, 80,92,110) / .16), transparent 48%),
-    radial-gradient(ellipse at 82% 18%, rgb(var(--hero-smoke-two, 74,82,105) / .13), transparent 45%),
-    radial-gradient(ellipse at 54% 82%, rgb(var(--hero-smoke-three, 95,82,111) / .10), transparent 52%) !important;
-  background-attachment: fixed !important;
-}
-body.bf-reference-mode #app-ambient {
-  display: block !important;
-  position: fixed !important;
-  inset: 0 !important;
-  z-index: 0 !important;
-  opacity: 1 !important;
-  background: #08090d !important;
-}
-body.bf-reference-mode #app-ambient .ambient-scene {
-  background:
-    radial-gradient(ellipse at 18% 8%, rgba(var(--ambient-c1),.34), transparent 54%),
-    radial-gradient(ellipse at 82% 36%, rgba(var(--ambient-c2),.29), transparent 56%),
-    radial-gradient(ellipse at 48% 92%, rgba(var(--ambient-c3),.24), transparent 60%),
-    #080b09 !important;
-}
-body.bf-reference-mode #app-ambient .ambient-scene-art {
-  opacity: .31 !important;
-  filter: blur(58px) saturate(1.55) contrast(1.04) !important;
-}
-body.bf-reference-mode #app-ambient .ambient-scene.active .ambient-scene-art {
-  opacity: .40 !important;
-  transform: scale(1.24) !important;
-}
-body.bf-reference-mode #app-ambient .ambient-cloud {
-  opacity: .62 !important;
-  filter: blur(42px) saturate(1.5) !important;
-}
-body.bf-reference-mode #app-ambient .ambient-shade {
-  background:
-    linear-gradient(180deg, rgba(5,7,11,.06) 0%, rgba(5,7,11,.10) 40%, rgba(5,7,11,.23) 100%) !important;
-}
 body.bf-reference-mode #hero.hero {
   background: transparent !important;
-}
-body.bf-reference-mode #hero .hero-backdrop::after {
-  background:
-    linear-gradient(90deg, rgba(5,7,11,.68) 0%, rgba(5,7,11,.34) 34%, rgba(5,7,11,.08) 67%, transparent 86%),
-    linear-gradient(180deg, rgba(5,7,11,.04) 0%, transparent 43%, rgba(var(--hero-background-rgb,8,9,13) / .20) 73%, rgba(var(--hero-background-rgb,8,9,13) / .42) 100%) !important;
-}
-body.bf-reference-mode #hero.hero::before {
-  background:
-    linear-gradient(90deg, rgba(5,7,11,.46) 0%, rgba(5,7,11,.18) 48%, transparent 82%),
-    linear-gradient(180deg, transparent 0%, transparent 58%, rgba(var(--hero-background-rgb,8,9,13) / .12) 100%) !important;
 }
 body.bf-reference-mode #home-page,
 body.bf-reference-mode #catalog {
@@ -1709,15 +1559,6 @@ body.bf-reference-mode #home-page .top10-caption {
     gap: 22px !important;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  body.bf-reference-mode #app-ambient .ambient-scene,
-  body.bf-reference-mode #app-ambient .ambient-cloud,
-  body.bf-reference-mode #app-ambient .ambient-scene-art {
-    animation: none !important;
-    transition: none !important;
-  }
-}
-
 
 /* Seamless Hero-to-page transition: fade the cover into the live palette,
    rather than ending the artwork on a hard horizontal edge. */
@@ -1741,41 +1582,6 @@ body.bf-reference-mode #hero .hero-backdrop {
     transparent 100%
   ) !important;
 }
-body.bf-reference-mode #hero .hero-backdrop::after {
-  background:
-    linear-gradient(90deg, rgba(5,7,11,.68) 0%, rgba(5,7,11,.34) 34%, rgba(5,7,11,.08) 67%, transparent 86%),
-    linear-gradient(180deg,
-      rgba(5,7,11,.04) 0%,
-      transparent 38%,
-      rgba(var(--hero-background-rgb,8,9,13) / .24) 62%,
-      rgba(var(--hero-background-rgb,8,9,13) / .68) 82%,
-      rgba(var(--hero-background-rgb,8,9,13) / .92) 100%
-    ) !important;
-}
-body.bf-reference-mode #app-ambient .ambient-cloud {
-  opacity: .72 !important;
-  filter: blur(48px) saturate(1.62) contrast(1.05) !important;
-}
-body.bf-reference-mode #app-ambient .ambient-cloud-one {
-  animation-duration: 22s !important;
-}
-body.bf-reference-mode #app-ambient .ambient-cloud-two {
-  animation-duration: 27s !important;
-}
-body.bf-reference-mode #app-ambient .ambient-cloud-three {
-  animation-duration: 32s !important;
-}
-@media (max-width: 767px) {
-  body.bf-reference-mode #hero .hero-backdrop {
-    -webkit-mask-image: linear-gradient(to bottom,#000 0%,#000 44%,rgba(0,0,0,.9) 61%,rgba(0,0,0,.55) 80%,transparent 100%) !important;
-    mask-image: linear-gradient(to bottom,#000 0%,#000 44%,rgba(0,0,0,.9) 61%,rgba(0,0,0,.55) 80%,transparent 100%) !important;
-  }
-  body.bf-reference-mode #app-ambient .ambient-cloud {
-    filter: blur(38px) saturate(1.5) !important;
-    opacity: .66 !important;
-  }
-}
-
 
 /* Turbulent wisps: distort the tinted smoke plumes instead of showing soft orbs. */
 .flix-smoke-filters {
@@ -1785,42 +1591,9 @@ body.bf-reference-mode #app-ambient .ambient-cloud-three {
   overflow: hidden !important;
   pointer-events: none !important;
 }
-body.bf-reference-mode #hero .hero-smoke-stage {
-  inset: -22% -18% !important;
-  overflow: visible !important;
-  opacity: 1 !important;
-}
-body.bf-reference-mode #hero .hero-smoke-layer {
-  filter: url(#flix-smoke-turbulence) blur(17px) saturate(1.72) contrast(1.14) !important;
-  background-size: 155% 155% !important;
-  mix-blend-mode: screen !important;
-  transition: opacity 5.5s cubic-bezier(.22,.61,.36,1) !important;
-}
-body.bf-reference-mode #hero .hero-smoke-layer.is-active {
-  opacity: .94 !important;
-}
-@media (max-width: 767px) {
-  body.bf-reference-mode #hero .hero-smoke-layer {
-    filter: url(#flix-smoke-turbulence) blur(14px) saturate(1.58) contrast(1.10) !important;
-    background-size: 165% 165% !important;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  body.bf-reference-mode #hero .hero-smoke-layer {
-    filter: blur(19px) saturate(1.5) !important;
-  }
-}
-
-
-/* Actual turbulent smoke pixels animated on canvas, not blurred colour blobs. */
-body.bf-reference-mode #hero .hero-smoke-stage{position:absolute!important;inset:-12% -8% -2%!important;z-index:2!important;display:block!important;overflow:hidden!important;pointer-events:none!important;opacity:1!important;isolation:isolate!important}
-body.bf-reference-mode #hero .hero-smoke-canvas{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;opacity:.92!important;image-rendering:auto!important;filter:none!important;mix-blend-mode:screen!important;transform:scale(1.04)!important}
-body.bf-reference-mode #hero .hero-smoke-layer{display:none!important;filter:none!important;animation:none!important}
 @keyframes flix-cover-camera-motion{0%{transform:scale(1.075) translate3d(1.8%,.4%,0)}50%{transform:scale(1.155) translate3d(-2.2%,-.8%,0)}100%{transform:scale(1.105) translate3d(1.5%,.5%,0)}}
 body.bf-reference-mode #hero .hero-backdrop.active{animation:flix-cover-camera-motion 19s ease-in-out infinite alternate!important;will-change:transform!important}
-@media(max-width:767px){body.bf-reference-mode #hero .hero-smoke-stage{inset:-9% -12% -1%!important}body.bf-reference-mode #hero .hero-smoke-canvas{opacity:.88!important}body.bf-reference-mode #hero .hero-backdrop.active{animation-duration:22s!important}}
 @media(prefers-reduced-motion:reduce){body.bf-reference-mode #hero .hero-backdrop.active{animation:none!important;transform:scale(1.08)!important}}
-
 
 /* Smoke belongs UNDER the Hero cover: it rises from the cover's lower edge,
    rather than sitting as a translucent layer over the artwork. */
@@ -1831,65 +1604,8 @@ body.bf-reference-mode #hero .hero-backdrop {
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 65%, rgba(0,0,0,.92) 76%, rgba(0,0,0,.48) 89%, transparent 100%) !important;
   mask-image: linear-gradient(to bottom, #000 0%, #000 65%, rgba(0,0,0,.92) 76%, rgba(0,0,0,.48) 89%, transparent 100%) !important;
 }
-body.bf-reference-mode #hero .hero-backdrop::after {
-  background:
-    linear-gradient(90deg,rgb(var(--hero-background-rgb,8,9,13) / .24) 0%,transparent 74%),
-    linear-gradient(180deg,transparent 44%,rgb(var(--hero-background-rgb,8,9,13) / .12) 64%,rgb(var(--hero-background-rgb,8,9,13) / .76) 100%) !important;
-}
-body.bf-reference-mode #hero .hero-smoke-stage {
-  inset: auto -5% 0 !important;
-  height: 43% !important;
-  z-index: 1 !important;
-  overflow: visible !important;
-}
-body.bf-reference-mode #hero .hero-smoke-canvas {
-  inset: -28% 0 0 !important;
-  height: 128% !important;
-  opacity: 1 !important;
-  mix-blend-mode: screen !important;
-}
 body.bf-reference-mode #hero .hero-content {
   z-index: 4 !important;
-}
-@media (max-width: 767px) {
-  body.bf-reference-mode #hero .hero-backdrop {
-    height: 73% !important;
-    background-position: right top !important;
-    -webkit-mask-image: linear-gradient(to bottom,#000 0%,#000 62%,rgba(0,0,0,.86) 77%,rgba(0,0,0,.38) 91%,transparent 100%) !important;
-    mask-image: linear-gradient(to bottom,#000 0%,#000 62%,rgba(0,0,0,.86) 77%,rgba(0,0,0,.38) 91%,transparent 100%) !important;
-  }
-  body.bf-reference-mode #hero .hero-smoke-stage {
-    inset: auto -10% 0 !important;
-    height: 46% !important;
-  }
-}
-
-
-/* Full-page cinematic smoke: fixed behind every catalogue row, tinted by the
-   currently selected Hero artwork and animated continuously while scrolling. */
-body.bf-reference-mode #app-ambient {
-  display:block !important;
-  position:fixed !important;
-  inset:0 !important;
-  z-index:0 !important;
-  overflow:hidden !important;
-  pointer-events:none !important;
-  background:
-    radial-gradient(ellipse at 18% 8%,rgb(var(--hero-smoke-one,80,92,110) / .13),transparent 54%),
-    radial-gradient(ellipse at 82% 42%,rgb(var(--hero-smoke-two,74,82,105) / .11),transparent 58%),
-    radial-gradient(ellipse at 48% 96%,rgb(var(--hero-smoke-three,95,82,111) / .09),transparent 60%),
-    #08090d !important;
-}
-body.bf-reference-mode #app-ambient .page-smoke-canvas {
-  position:absolute !important;
-  inset:-8% -4% !important;
-  display:block !important;
-  width:108% !important;
-  height:116% !important;
-  opacity:.82 !important;
-  pointer-events:none !important;
-  mix-blend-mode:screen !important;
-  filter:blur(1px) saturate(1.45) !important;
 }
 body.bf-reference-mode #app,
 body.bf-reference-mode #catalog,
@@ -1900,60 +1616,6 @@ body.bf-reference-mode #sports-page,
 body.bf-reference-mode #title-page {
   background:transparent !important;
 }
-@media(max-width:767px) {
-  body.bf-reference-mode #app-ambient .page-smoke-canvas {
-    opacity:.76 !important;
-    filter:blur(1.5px) saturate(1.35) !important;
-  }
-}
-@media(prefers-reduced-motion:reduce) {
-  body.bf-reference-mode #app-ambient .page-smoke-canvas { opacity:.42 !important; }
-}
-
-
-/* Reduce haze behind catalogue rows: keep smoke texture defined, not a blurred wash. */
-body.bf-reference-mode #app-ambient .ambient-scene-art,
-body.bf-reference-mode #app-ambient .ambient-cloud {
-  opacity: 0 !important;
-  filter: none !important;
-  animation: none !important;
-}
-body.bf-reference-mode #app-ambient .page-smoke-canvas {
-  opacity: .58 !important;
-  filter: none !important;
-  mix-blend-mode: screen !important;
-}
-body.bf-reference-mode #app-ambient {
-  background:
-    radial-gradient(ellipse at 18% 8%,rgb(var(--hero-smoke-one,80,92,110) / .07),transparent 54%),
-    radial-gradient(ellipse at 82% 42%,rgb(var(--hero-smoke-two,74,82,105) / .06),transparent 58%),
-    radial-gradient(ellipse at 48% 96%,rgb(var(--hero-smoke-three,95,82,111) / .05),transparent 60%),
-    #08090d !important;
-}
-@media(max-width:767px) {
-  body.bf-reference-mode #app-ambient .page-smoke-canvas { opacity:.52 !important; filter:none !important; }
-}
-
-
-/* FLIXTV ambient layer v2: one continuous, colour-reactive smoke field behind every route. */
-body.bf-reference-mode #app-ambient{
-  display:block!important;position:fixed!important;inset:0!important;z-index:0!important;
-  overflow:hidden!important;pointer-events:none!important;isolation:isolate;
-  background:
-    radial-gradient(ellipse at 16% 16%,rgb(var(--hero-smoke-one,80,92,110) / .17),transparent 52%),
-    radial-gradient(ellipse at 84% 38%,rgb(var(--hero-smoke-two,74,82,105) / .14),transparent 55%),
-    radial-gradient(ellipse at 50% 92%,rgb(var(--hero-smoke-three,95,82,111) / .12),transparent 58%),
-    #08090d!important;
-}
-body.bf-reference-mode #app-ambient .page-smoke-canvas{
-  position:absolute!important;inset:-5% -3%!important;width:106%!important;height:110%!important;
-  display:block!important;opacity:.78!important;filter:saturate(1.3)!important;
-  mix-blend-mode:screen!important;pointer-events:none!important;
-}
-body.bf-reference-mode #app-ambient .ambient-scene,
-body.bf-reference-mode #app-ambient .ambient-scene-art,
-body.bf-reference-mode #app-ambient .ambient-cloud,
-body.bf-reference-mode #app-ambient .ambient-shade{display:none!important}
 body.bf-reference-mode #app,
 body.bf-reference-mode #catalog,
 body.bf-reference-mode #home-page,
@@ -1973,17 +1635,7 @@ body.bf-reference-mode #hero .hero-backdrop::after{
     linear-gradient(90deg,rgba(5,7,11,.64),rgba(5,7,11,.28) 38%,transparent 78%),
     linear-gradient(180deg,rgba(5,7,11,.04) 36%,rgba(5,7,11,.10) 62%,rgba(8,9,13,.38) 84%,rgba(8,9,13,.80) 100%)!important;
 }
-body.bf-reference-mode #hero .hero-smoke-stage{z-index:1!important;opacity:.52!important}
 body.bf-reference-mode #hero .hero-content{z-index:3!important}
-body.bf-reference-mode #hero .hero-smoke-layer{filter:blur(30px) saturate(1.3)!important}
-@media(max-width:767px){
- body.bf-reference-mode #app-ambient .page-smoke-canvas{opacity:.70!important}
- body.bf-reference-mode #hero .hero-backdrop{opacity:.94!important}
-}
-@media(prefers-reduced-motion:reduce){
- body.bf-reference-mode #app-ambient .page-smoke-canvas{opacity:.35!important}
-}
-
 
 /* FLIXTV vivid cinematic pass: taller, clean Hero artwork and a brighter colour field. */
 body.bf-reference-mode #hero.hero{
@@ -2009,21 +1661,6 @@ body.bf-reference-mode #hero:before{
     linear-gradient(90deg,rgba(7,8,12,.30),rgba(7,8,12,.12) 38%,transparent 78%),
     linear-gradient(0deg,rgba(8,9,13,.46) 0%,rgba(8,9,13,.12) 22%,transparent 58%)!important;
 }
-body.bf-reference-mode #app-ambient{
-  background:
-    radial-gradient(ellipse at 15% 12%,rgb(var(--hero-smoke-one,190,104,69) / .34),transparent 55%),
-    radial-gradient(ellipse at 85% 38%,rgb(var(--hero-smoke-two,76,111,94) / .28),transparent 58%),
-    radial-gradient(ellipse at 48% 88%,rgb(var(--hero-smoke-three,121,91,151) / .25),transparent 62%),
-    radial-gradient(ellipse at 50% 50%,rgba(58,67,91,.18),transparent 75%),
-    #11131b!important;
-}
-body.bf-reference-mode #app-ambient .page-smoke-canvas{
-  opacity:.96!important;
-  filter:saturate(1.75) brightness(1.20) contrast(1.12)!important;
-  mix-blend-mode:screen!important;
-}
-body.bf-reference-mode #hero .hero-smoke-stage{opacity:.68!important}
-body.bf-reference-mode #hero .hero-smoke-layer{filter:blur(24px) saturate(1.75)!important}
 body.bf-reference-mode #catalog,
 body.bf-reference-mode #home-page,
 body.bf-reference-mode #movies-page,
@@ -2032,26 +1669,6 @@ body.bf-reference-mode #sports-page,
 body.bf-reference-mode #title-page{
   background:transparent!important;
 }
-@media(max-width:767px){
-  body.bf-reference-mode #hero.hero{
-    height:108svh!important;
-    min-height:790px!important;
-    max-height:1120px!important;
-    padding-bottom:clamp(125px,18vh,190px)!important;
-  }
-  body.bf-reference-mode #hero .hero-backdrop{
-    opacity:1!important;
-    background-position:center 24%!important;
-  }
-  body.bf-reference-mode #app-ambient .page-smoke-canvas{
-    opacity:.92!important;
-    filter:saturate(1.65) brightness(1.16) contrast(1.1)!important;
-  }
-}
-@media(prefers-reduced-motion:reduce){
-  body.bf-reference-mode #app-ambient .page-smoke-canvas{opacity:.62!important}
-}
-
 
 /* Refined ambient v4: bring Hero back to a balanced height and let the film palette travel through the page. */
 body.bf-reference-mode #hero.hero{
@@ -2073,43 +1690,12 @@ body.bf-reference-mode #hero:before{
     linear-gradient(90deg,rgba(7,8,12,.14),rgba(7,8,12,.05) 38%,transparent 78%),
     linear-gradient(0deg,rgba(8,9,13,.36) 0%,rgba(8,9,13,.08) 22%,transparent 58%)!important;
 }
-body.bf-reference-mode #app-ambient{
-  background:
-    radial-gradient(ellipse at 12% 10%,rgb(var(--hero-smoke-one,190,104,69) / .48),transparent 54%),
-    radial-gradient(ellipse at 88% 35%,rgb(var(--hero-smoke-two,76,111,94) / .40),transparent 56%),
-    radial-gradient(ellipse at 48% 82%,rgb(var(--hero-smoke-three,121,91,151) / .36),transparent 60%),
-    radial-gradient(ellipse at 52% 48%,rgb(var(--hero-smoke-one,190,104,69) / .13),transparent 72%),
-    #11131b!important;
-  transition:background 1.8s ease!important;
-}
-body.bf-reference-mode #app-ambient .page-smoke-canvas{
-  opacity:1!important;
-  filter:saturate(1.95) brightness(1.28) contrast(1.08)!important;
-  mix-blend-mode:screen!important;
-}
-body.bf-reference-mode #hero .hero-smoke-stage{opacity:.78!important}
-body.bf-reference-mode #hero .hero-smoke-layer{filter:blur(20px) saturate(1.9)!important}
 body.bf-reference-mode #catalog,
 body.bf-reference-mode #home-page,
 body.bf-reference-mode #movies-page,
 body.bf-reference-mode #shows-page,
 body.bf-reference-mode #sports-page,
 body.bf-reference-mode #title-page{background:transparent!important}
-@media(max-width:767px){
- body.bf-reference-mode #hero.hero{
-  height:90svh!important;min-height:680px!important;max-height:900px!important;
-  padding-bottom:clamp(100px,14vh,150px)!important;
- }
- body.bf-reference-mode #hero .hero-backdrop{background-position:center 26%!important}
- body.bf-reference-mode #app-ambient .page-smoke-canvas{
-  opacity:.98!important;filter:saturate(1.85) brightness(1.22) contrast(1.06)!important;
- }
-}
-@media(prefers-reduced-motion:reduce){
- body.bf-reference-mode #app-ambient .page-smoke-canvas{opacity:.72!important}
-}
-
-
 
 /* Mobile Hero: preserve the complete artwork instead of aggressively cropping faces.
    Render the source at its natural 16:9 ratio, with restrained clarity/brightness. */
@@ -2142,60 +1728,12 @@ body.bf-reference-mode #title-page{background:transparent!important}
   }
 }
 
-
 /* Critical iPhone Hero crossfade fix: only the active artwork layer may be visible.
    Earlier brightness overrides accidentally forced both alternating layers to opacity:1. */
 @media(max-width:767px){
   body.bf-reference-mode #hero .hero-backdrop{opacity:0!important;}
   body.bf-reference-mode #hero .hero-backdrop.active{opacity:1!important;}
 }
-
-
-/* Three.js volumetric shader: one continuous full-viewport atmosphere behind all FLIXTV pages. */
-body.bf-reference-mode #app-ambient{
-  display:block!important;position:fixed!important;
-  top:0!important;left:0!important;right:0!important;bottom:auto!important;
-  width:100vw!important;height:100vh!important;height:100lvh!important;
-  min-height:100vh!important;max-height:100lvh!important;
-  z-index:0!important;overflow:hidden!important;pointer-events:none!important;isolation:isolate!important;
-  background:#07090e!important;
-}
-body.bf-reference-mode #app-ambient .webgl-smoke-canvas{
-  position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;
-  opacity:.92!important;pointer-events:none!important;mix-blend-mode:screen!important;
-}
-body.bf-reference-mode #app-ambient .page-smoke-canvas,
-body.bf-reference-mode #app-ambient .ambient-scene,
-body.bf-reference-mode #app-ambient .ambient-shade{display:none!important}
-@media(max-width:767px){
- body.bf-reference-mode #app-ambient .webgl-smoke-canvas{opacity:.82!important}
-}
-@media(prefers-reduced-motion:reduce){
- body.bf-reference-mode #app-ambient .webgl-smoke-canvas{opacity:.68!important}
-}
-
-
-/* WebGL is the sole page-wide smoke renderer. Disable the previous low-resolution 2D canvas. */
-body.bf-reference-mode #app-ambient .page-smoke-canvas,
-body.bf-reference-mode #app-ambient #ambient-canvas{display:none!important;opacity:0!important;visibility:hidden!important}
-body.bf-reference-mode #app-ambient .webgl-smoke-canvas{z-index:2!important;opacity:1!important;filter:blur(1.25px)!important;transform:scale(1.006)!important;transform-origin:center center!important}
-
-/* Subtle lower-page shade: gently quiet the smoke from mid-screen downward. */
-body.bf-reference-mode #app-ambient::after{
-  content:""!important;position:absolute!important;inset:0!important;z-index:3!important;
-  pointer-events:none!important;
-  background:linear-gradient(180deg,
-    rgba(0,0,0,0) 0%,
-    rgba(0,0,0,0) 44%,
-    rgba(0,0,0,.018) 58%,
-    rgba(0,0,0,.045) 76%,
-    rgba(0,0,0,.075) 100%)!important;
-}
-body.bf-reference-mode #app-ambient .webgl-smoke-canvas{
-  -webkit-mask-image:linear-gradient(180deg,#000 0%,#000 46%,rgba(0,0,0,.96) 62%,rgba(0,0,0,.88) 82%,rgba(0,0,0,.80) 100%)!important;
-  mask-image:linear-gradient(180deg,#000 0%,#000 46%,rgba(0,0,0,.96) 62%,rgba(0,0,0,.88) 82%,rgba(0,0,0,.80) 100%)!important;
-}
-
 
 /* Navigation glass refresh: transparent frosted rail with a clear white active capsule. */
 body.bf-reference-mode .desktop-nav{
@@ -2246,7 +1784,6 @@ body.bf-reference-mode .desktop-nav .nav-link.active{
   }
 }
 
-
 /* Remove the soft dark strip/shadow behind the FLIXTV top header. */
 body.bf-reference-mode .topbar{
   background:transparent!important;
@@ -2264,7 +1801,6 @@ body.bf-reference-mode .topbar::after{
   box-shadow:none!important;
   background:none!important;
 }
-
 
 /* Search and Settings: translucent frosted-glass controls. */
 body.bf-reference-mode .search-trigger,
@@ -2288,7 +1824,6 @@ body.bf-reference-mode .header-glass-button:focus-visible{
 }
 body.bf-reference-mode .search-trigger svg{color:#fff!important;stroke:currentColor!important;}
 
-
 /* Keep the Hero synopsis in its original layout position; align the text to the left. */
 body.bf-reference-mode #hero #hero-overview{
   position:static!important;
@@ -2301,7 +1836,6 @@ body.bf-reference-mode #hero #hero-overview{
   max-width:760px!important;
   text-align:left!important;
 }
-
 
 /* iPhone header controls: remove the nested blue capsule and keep two matching glass buttons. */
 @media(max-width:767px){
@@ -2374,7 +1908,6 @@ body.bf-reference-mode #hero #hero-overview{
     box-shadow:0 4px 16px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.22)!important;
   }
 }
-
 
 /* TOP 10: match the BoredFlix rank-behind-poster composition. This block is
    intentionally last so older responsive experiments cannot override it. */
@@ -2536,7 +2069,6 @@ body.bf-reference-mode #home-page .top10-caption{
   body.bf-reference-mode #home-page .top10-rank.is-double-digit{font-size:61px!important}
 }
 
-
 /* Header actions: two independent compact glass circles, no shared capsule. */
 body.bf-reference-mode .topbar .top-actions{
   display:flex!important;
@@ -2602,7 +2134,6 @@ body.bf-reference-mode .topbar .header-glass-button{font-size:17px!important}
   body.bf-reference-mode .topbar .top-actions{gap:9px!important}
 }
 
-
 /* Remove the actual shared header-controls capsule around Search and Settings. */
 body.bf-reference-mode .topbar .header-controls{
   display:flex!important;
@@ -2647,14 +2178,12 @@ body.bf-reference-mode .topbar .header-controls::after{
   }
 }
 
-
 /* Provider detail route: BoredFlix reference composition, retaining FLIXTV identity. */
 body.bf-provider-route{min-height:100vh!important;background:#080609!important}
 body.bf-provider-route::before{
  content:""!important;position:fixed!important;inset:0!important;z-index:0!important;pointer-events:none!important;
  background:radial-gradient(ellipse 112% 55% at 50% 0%,rgba(var(--bf-provider-rgb,116,0,12),.46) 0%,rgba(var(--bf-provider-rgb,116,0,12),.20) 43%,transparent 78%),linear-gradient(180deg,#280308 0%,#160307 48%,#09080b 100%)!important;
 }
-body.bf-provider-route .bf-fluid-canvas,body.bf-provider-route .bf-motion-fallback,body.bf-provider-route #app-ambient{display:none!important}
 body.bf-provider-route #app,body.bf-provider-route #bf-route-page{position:relative!important;z-index:1!important;background:transparent!important}
 body.bf-provider-route .topbar{background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 body.bf-provider-route #bf-route-page.bf-page{min-height:100svh!important;padding:112px var(--bf-gutter) 72px!important;background:transparent!important}
@@ -2707,7 +2236,6 @@ body.bf-provider-route .bf-load-more{margin:26px auto 0!important;border-radius:
 }
 @media(min-width:768px){body.bf-provider-route #bf-route-page.bf-page{padding-top:126px!important}body.bf-provider-route .bf-provider-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:22px 18px!important}}
 
-
 /* Provider filters: visible chevrons and compact single-line pills like the reference. */
 body.bf-provider-route .bf-provider-filterbar .bf-filter-select{
   padding-right:31px!important;
@@ -2718,11 +2246,9 @@ body.bf-provider-route .bf-provider-filterbar .bf-filter-select{
 body.bf-provider-route .bf-provider-filterbar #bf-sort{min-width:112px!important}
 body.bf-provider-route .bf-provider-tabs .bf-provider-count:empty{display:none!important}
 
-
 /* Invisible trigger for automatic provider catalog pagination. */
 body.bf-provider-route .bf-provider-scroll-sentinel{display:block;width:100%;height:2px;margin:1px 0 24px;pointer-events:none}
 body.bf-provider-route .bf-provider-load-error{grid-column:1/-1;padding:14px 0;color:rgba(255,255,255,.65);text-align:center;font-size:13px}
-
 
 /* Movies route: preserve the exact Home hero composition; only hide synopsis and reduce its height slightly. */
 body.bf-movies-route #hero[hidden]{display:none!important}
@@ -2854,7 +2380,6 @@ body.bf-movies-route #hero.hero{
  }
 }
 
-
 /* Movies Hero polish: remove the timed progress track and dissolve artwork into the live page background. */
 body.bf-movies-route #hero .hero-progress,
 body.bf-movies-route #hero .hero-progress span{
@@ -2927,7 +2452,6 @@ body.bf-movies-route #bf-route-page.bf-page{
  }
 }
 
-
 /* Movies only: lift Hero text/actions without moving or resizing the backdrop artwork. */
 body.bf-movies-route #hero .hero-content{
  position:relative!important;
@@ -2939,7 +2463,6 @@ body.bf-movies-route #hero .hero-content{
  }
 }
 
-
 /* Movies catalogue: show clean poster cards only, without ratings or extra card overlays. */
 body.bf-movies-route .bf-movies-grid .bf-grid-rating,
 body.bf-movies-route .bf-movies-grid .bf-grid-rating-inline,
@@ -2948,7 +2471,6 @@ body.bf-movies-route .bf-movies-grid .bf-grid-title,
 body.bf-movies-route .bf-movies-grid .bf-grid-meta{
  display:none!important;
 }
-
 
 /* TV Shows route: exact Movies page styling and Home hero behavior. */
 /* Movies route: preserve the exact Home hero composition; only hide synopsis and reduce its height slightly. */
@@ -3081,7 +2603,6 @@ body.bf-shows-route #hero.hero{
  }
 }
 
-
 /* Movies Hero polish: remove the timed progress track and dissolve artwork into the live page background. */
 body.bf-shows-route #hero .hero-progress,
 body.bf-shows-route #hero .hero-progress span{
@@ -3154,7 +2675,6 @@ body.bf-shows-route #bf-route-page.bf-page{
  }
 }
 
-
 /* Movies only: lift Hero text/actions without moving or resizing the backdrop artwork. */
 body.bf-shows-route #hero .hero-content{
  position:relative!important;
@@ -3166,7 +2686,6 @@ body.bf-shows-route #hero .hero-content{
  }
 }
 
-
 /* Movies catalogue: show clean poster cards only, without ratings or extra card overlays. */
 body.bf-shows-route .bf-grid .bf-grid-rating,
 body.bf-shows-route .bf-grid .bf-grid-rating-inline,
@@ -3175,7 +2694,6 @@ body.bf-shows-route .bf-grid .bf-grid-title,
 body.bf-shows-route .bf-grid .bf-grid-meta{
  display:none!important;
 }
-
 
 /* Append catalogue pages without replacing existing cards or shifting the reader's scroll position. */
 body.bf-movies-route .bf-grid .bf-grid-media,
@@ -3218,7 +2736,6 @@ body.bf-shows-route .bf-grid-card{align-self:start!important}
  0%,100%{transform:translateY(0)}
  50%{transform:translateY(-3px)}
 }
-
 
 /* Liquid-glass styling is limited to visible button controls.
    Text tabs, labels, links, typography and movie/show cards are intentionally excluded. */
@@ -3335,40 +2852,6 @@ body.bf-shows-route .bf-grid-card{align-self:start!important}
   .series-season-jump button,.detail-actions button
  ){ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;background-color:rgba(35,39,48,.92)!important }
 }
-
-
-/* Dark cinematic ambient background for Movies and TV Shows.
-   The palette follows the active Hero artwork through the existing extracted RGB variables. */
-body.bf-reference-mode.bf-movies-route #app-ambient,
-body.bf-reference-mode.bf-shows-route #app-ambient{
- background:
-  radial-gradient(ellipse at 14% 12%,rgb(var(--hero-smoke-one,190,104,69) / .23),transparent 54%),
-  radial-gradient(ellipse at 86% 34%,rgb(var(--hero-smoke-two,76,111,94) / .19),transparent 57%),
-  radial-gradient(ellipse at 48% 86%,rgb(var(--hero-smoke-three,121,91,151) / .17),transparent 61%),
-  radial-gradient(ellipse at 50% 48%,rgba(30,35,48,.12),transparent 72%),
-  #080a10!important;
- transition:background 1.6s ease!important;
-}
-body.bf-reference-mode.bf-movies-route #app-ambient .webgl-smoke-canvas,
-body.bf-reference-mode.bf-shows-route #app-ambient .webgl-smoke-canvas{
- opacity:.34!important;
- filter:blur(1.5px) saturate(1.18)!important;
-}
-body.bf-reference-mode.bf-movies-route #app-ambient::before,
-body.bf-reference-mode.bf-shows-route #app-ambient::before{
- content:""!important;
- position:absolute!important;
- inset:0!important;
- z-index:3!important;
- pointer-events:none!important;
- background:linear-gradient(180deg,rgba(5,7,12,.20),rgba(5,7,12,.34) 48%,rgba(5,7,12,.48))!important;
-}
-body.bf-reference-mode.bf-movies-route #app-ambient::after,
-body.bf-reference-mode.bf-shows-route #app-ambient::after{
- z-index:4!important;
- background:linear-gradient(180deg,rgba(0,0,0,.02) 0%,rgba(0,0,0,.06) 48%,rgba(0,0,0,.20) 100%)!important;
-}
-
 
 /* Search uses the exact clean poster-card presentation used by Movies. */
 body.bf-search-route .bf-page-search .bf-grid{
