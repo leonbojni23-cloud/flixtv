@@ -43,6 +43,8 @@ jobs:
             apps/web/player/playback-state.js \
             apps/web/player/player-errors.js \
             apps/web/streamimdb-sandbox.html
+          # test-observability kept an obsolete copied app under test1/; /test now uses the current app shell.
+          git rm -rf --ignore-unmatch apps/web/test1
           node --check tools/apply-test-overlay.js
           node --check tools/test-observability.js
           node --check tools/smoke-test-test-route.js
