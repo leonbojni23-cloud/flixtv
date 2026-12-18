@@ -454,13 +454,11 @@ function toggleHeroSaved(item){
  }
 }
 const heroGenreIconClass={
- 28:"bi-lightning-charge-fill",12:"bi-compass-fill",16:"bi-film",35:"bi-emoji-laughing",
- 80:"bi-fingerprint",99:"bi-camera-video",18:"bi-chat-square-quote",10751:"bi-people-fill",
- 14:"bi-stars",36:"bi-hourglass-split",27:"bi-emoji-dizzy",10402:"bi-music-note-beamed",
- 9648:"bi-eye",10749:"bi-heart-fill",878:"bi-rocket-takeoff",10770:"bi-tv",53:"bi-eye-slash",
- 10752:"bi-shield-fill",37:"bi-sunset-fill",10759:"bi-signpost-split",10762:"bi-balloon",
- 10763:"bi-newspaper",10764:"bi-camera-reels",10765:"bi-moon-stars",10766:"bi-heart-pulse",
- 10767:"bi-mic-fill",10768:"bi-bank"
+ 28:"action",12:"adventures",16:"animation",35:"comedy",80:"crime",99:"documentary",
+ 18:"drama",10751:"family",14:"fantasy",36:"historical",27:"horror",10402:"musical",
+ 9648:"spyglass",10749:"romance",878:"sci-fi",53:"thriller",10752:"battle",37:"western",
+ 10770:"movie-projector",10759:"adventures",10762:"family",10763:"newspaper",
+ 10764:"video-play",10765:"sci-fi",10766:"romance",10767:"microphone",10768:"battle"
 };
 function renderHeroGenres(item){
  const target=$("hero-genre");
@@ -483,9 +481,17 @@ function renderHeroGenres(item){
   const entry=document.createElement("span");
   entry.className="hero-genre-entry";
   entry.setAttribute("data-genre-id",String(id));
-  const icon=document.createElement("i");
-  icon.className="bi "+heroGenreIconClass[id];
+  const icon=document.createElement("img");
+  icon.className="hero-genre-icon";
+  icon.src="https://img.icons8.com/ios7/48/"+heroGenreIconClass[id]+".png";
+  icon.alt="";
+  icon.width=18;
+  icon.height=18;
+  icon.loading="eager";
+  icon.decoding="async";
+  icon.referrerPolicy="no-referrer";
   icon.setAttribute("aria-hidden","true");
+  icon.onerror=()=>icon.remove();
   const label=document.createElement("span");
   label.className="hero-genre-label";
   label.textContent=genreSq[id];
