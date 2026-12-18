@@ -185,8 +185,8 @@ function translate(value,target){
  const core=trimmed.slice(lead.length,trimmed.length-trail.length);
  if(Object.prototype.hasOwnProperty.call(dictionary,core))return lead+dictionary[core]+trail;
  if(target!=="en"){
-  let match=core.match(/^Play S(\d+) E(\d+)$/);if(match)return lead+"Luaj sezonin "+match[1]+" episodin "+match[2]+trail;
-  match=core.match(/^Resume S(\d+) E(\d+)$/);if(match)return lead+"Vazhdo sezonin "+match[1]+" episodin "+match[2]+trail;
+  let match=core.match(/^Play S(\d+) E(\d+)$/);if(match)return lead+"Luaj S"+match[1]+":E"+match[2]+trail;
+  match=core.match(/^Resume S(\d+) E(\d+)$/);if(match)return lead+"Vazhdo S"+match[1]+":E"+match[2]+trail;
   match=core.match(/^Season (\d+)$/);if(match)return lead+"Sezoni "+match[1]+trail;
   match=core.match(/^(\d+) episodes?$/i);if(match)return lead+match[1]+" episode"+trail;
  }
