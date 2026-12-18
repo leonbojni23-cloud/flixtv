@@ -578,7 +578,7 @@ async function updateAmbientScene(imageUrl,paletteUrl,request,artPosition){
  const art=next.querySelector(".ambient-scene-art");
  if(art){
   art.style.backgroundImage=imageUrl?'url("'+imageUrl+'")':'linear-gradient(135deg,#303b27,#171b11)';
-  art.style.backgroundPosition=artPosition||"center 32%";
+  next.style.setProperty("--ambient-art-position",artPosition||"center 32%");
   art.style.backgroundSize="cover";
  }
  let palette=null;
