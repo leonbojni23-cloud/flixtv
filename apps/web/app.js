@@ -757,11 +757,25 @@ function showHero(index){
  preload.src=primaryUrl;
 }
 showHero.requestId=0;
+let heroIsVisible=true;
 function startHeroTimer(){
  clearInterval(heroTimer);
- if(heroItems.length<2||window.FlixPlayerFocus?.isActive()||$("player-modal")?.classList.contains("open"))return;
+ if(!heroIsVisible||heroItems.length<2||window.FlixPlayerFocus?.isActive()||$("player-modal")?.classList.contains("open"))return;
  restartHeroProgress();
- heroTimer=setInterval(()=>{if(!document.hidden&&!$("hero").hidden&&!$("player-modal").classList.contains("open"))showHero(heroIndex+1)},8000);
+ heroTimer=setInterval(()=>{
+  if(heroIsVisible&&!document.hidden&&!$("hero").hidden&&!$("player-modal").classList.contains("open"))showHero(heroIndex+1);
+ },8000);
+}
+if("IntersectionObserver" in window){
+ const heroVisibilityObserver=new IntersectionObserver(entries=>{
+  const visible=entries.some(entry=>entry.isIntersecting&&entry.intersectionRatio>=.08);
+  if(heroIsVisible===visible)return;
+  heroIsVisible=visible;
+  if(!visible){clearInterval(heroTimer);heroTimer=null}
+  else if(heroItems.length>1)startHeroTimer();
+ },{threshold:[0,.08]});
+ const heroVisibilityTarget=$("hero");
+ if(heroVisibilityTarget)heroVisibilityObserver.observe(heroVisibilityTarget);
 }
 
 const WATCH_PROGRESS_KEY="flxtv:watch-progress:v2",LEGACY_WATCH_PROGRESS_KEY="flxtv:watch-progress:v1";
@@ -2374,13 +2388,15 @@ async function loadGenreCollections(genreId){
  ];
  rows.forEach(item=>{
   const container=$(item.id);
-  let scrollTimer;
-  container.addEventListener("scroll",()=>{
-   clearTimeout(scrollTimer);
-   scrollTimer=setTimeout(()=>{
-    if(container.scrollLeft+container.clientWidth>=container.scrollWidth-260)loadMoreGenreMovies(item,request);
-   },90);
-  },{passive:true});
+  if(!("IntersectionObserver" in window)){
+   let scrollTimer;
+   container.addEventListener("scroll",()=>{
+    clearTimeout(scrollTimer);
+    scrollTimer=setTimeout(()=>{
+     if(container.scrollLeft+container.clientWidth>=container.scrollWidth-220)loadMoreGenreMovies(item,request);
+    },120);
+   },{passive:true});
+  }
   loadMoreGenreMovies(item,request);
  });
  genreCollections.scrollIntoView({behavior:"smooth",block:"start"});
