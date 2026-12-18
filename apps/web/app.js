@@ -517,6 +517,10 @@ function renderHeroDots(){
  container.replaceChildren(...dots);
  updateHeroDots();
 }
+// Keep the artwork crop predictable; this helper is used before the backdrop is revealed.
+function heroFocusPosition(item){
+ return "center 34%";
+}
 function showHero(index){
  if(!heroItems.length)return;
  heroIndex=(index+heroItems.length)%heroItems.length;
