@@ -7462,3 +7462,43 @@ html.flxtv-player-active,body.flxtv-player-active{background:#000!important}
 }
 
 
+/* FLIXTV Home ambient: reuse the detail-page artwork continuation, without animated smoke.
+   The hero remains the sharp foreground image; this is a single blurred backdrop layer. */
+#app-ambient{
+  background:#080d17!important;
+  contain:paint!important;
+}
+#app-ambient .ambient-scene{
+  background:
+    radial-gradient(ellipse at 24% 18%,color-mix(in srgb,var(--ambient-color-one) 18%,transparent),transparent 58%),
+    radial-gradient(ellipse at 78% 42%,color-mix(in srgb,var(--ambient-color-two) 14%,transparent),transparent 60%),
+    linear-gradient(180deg,#080d17 0%,#080d17 100%)!important;
+  transition:opacity 1.8s cubic-bezier(.22,.61,.36,1)!important;
+}
+#app-ambient .ambient-scene-art{
+  inset:-58px!important;
+  background-position:center 18%!important;
+  background-size:cover!important;
+  background-repeat:no-repeat!important;
+  filter:blur(42px) saturate(1.85) brightness(.88)!important;
+  opacity:.34!important;
+  transform:translateZ(0) scale(1.035)!important;
+  -webkit-mask-image:none!important;
+  mask-image:none!important;
+  transition:opacity 1.8s cubic-bezier(.22,.61,.36,1)!important;
+  animation:none!important;
+}
+#app-ambient .ambient-scene.active .ambient-scene-art{opacity:.42!important;transform:translateZ(0) scale(1.035)!important}
+#app-ambient .ambient-shade{
+  z-index:3!important;
+  background:
+    linear-gradient(180deg,rgba(5,8,14,.10) 0%,rgba(5,8,14,.18) 38%,rgba(5,8,14,.48) 72%,rgba(8,13,23,.88) 100%),
+    linear-gradient(90deg,rgba(8,13,23,.20),transparent 58%,rgba(8,13,23,.16))!important;
+}
+@media(max-width:760px){
+  #app-ambient .ambient-scene-art{filter:blur(36px) saturate(1.65) brightness(.84)!important;opacity:.32!important}
+  #app-ambient .ambient-scene.active .ambient-scene-art{opacity:.40!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #app-ambient .ambient-scene,#app-ambient .ambient-scene-art{transition:none!important;animation:none!important}
+}
