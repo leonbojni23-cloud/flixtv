@@ -478,8 +478,7 @@ async function applyHeroLogo(item,request){
  }
 }
 
-/* Extract a compact color palette from the active TMDB cover.
-   The canvas is intentionally tiny so this runs once per cover, not per frame. */
+/* Extract two dominant artwork colors once per hero cover using a tiny sampling canvas. */
 function ambientClamp(value,min,max){return Math.max(min,Math.min(max,value))}
 function ambientRgbToHsl(r,g,b){
  r/=255;g/=255;b/=255;
@@ -510,7 +509,7 @@ function ambientPaletteColor(hsl,lightnessOffset=0,hueOffset=0){
  ).join(",");
 }
 function ambientFallbackPalette(){
- return {c1:"190,104,69",c2:"76,111,94",c3:"121,91,151"};
+ return {c1:"210,92,68",c2:"74,112,174",c3:"148,82,156"};
 }
 function readAmbientPalette(imageUrl){
  if(!imageUrl)return Promise.resolve(null);
@@ -560,13 +559,13 @@ function readAmbientPalette(imageUrl){
       ranked.find(bin=>bin!==ranked[0])||ranked[0];
     const second=colorFromBin(secondBin);
     const makeCinematic=color=>{
-     const saturation=ambientClamp(color.hsl.s*.72,34,68);
-     const light=ambientClamp(color.hsl.l,34,54);
+     const saturation=ambientClamp(color.hsl.s*.92,54,88);
+     const light=ambientClamp(color.hsl.l,42,62);
      return ambientHslToRgb(color.hsl.h,saturation,light).join(",");
     };
     const c1=makeCinematic(first);
     const c2=makeCinematic(second);
-    // c3 intentionally repeats the secondary: the smoke palette is driven by two cover colors, not invented tints.
+    // Keep the two strongest distinct hues from the actual cover; the third field is a restrained blend.
     resolve({c1,c2,c3:c2,dominantHue:first.hsl.h,secondaryHue:second.hsl.h});   }catch(_){resolve(null)}
   };
   image.onerror=()=>resolve(null);
@@ -583,7 +582,7 @@ async function updateAmbientScene(imageUrl,paletteUrl,request){
  if(!palette&&imageUrl&&imageUrl!==paletteUrl){try{palette=await readAmbientPalette(imageUrl)}catch(_){}}
  if(request!==showHero.requestId)return;
  const colors=palette||ambientFallbackPalette();
- // Keep the artwork-matched ambient layer lightweight: one blurred image plus CSS gradients.
+ // Update the artwork backdrop and its extracted color field together, then crossfade once.
  const nextLayer=ambientLayer===0?1:0;
  const next=$("app-ambient-scene-"+(nextLayer===0?"a":"b"));
  const current=$("app-ambient-scene-"+(ambientLayer===0?"a":"b"));
