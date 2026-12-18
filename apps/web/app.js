@@ -1210,6 +1210,32 @@ function scrollHomeCarousel(id,direction=1){
  const distance=Math.max(node.clientWidth*.78,180)*direction;
  node.scrollBy({left:distance,behavior:"smooth"});
 }
+async function loadHomeHero(){
+ // Load the hero independently from slower catalog rows.
+ const endpoints=["/trending/all/week","/movie/popular","/tv/popular"];
+ let selected=[];
+ let lastError=null;
+ for(const endpoint of endpoints){
+  try{
+   const data=await tmdb(endpoint);
+   const candidates=(data&&data.results)||[];
+   selected=candidates.filter(item=>
+    (item.media_type==="movie"||item.media_type==="tv"||endpoint!=="/trending/all/week")&&item.backdrop_path
+   ).slice(0,8);
+   if(selected.length)break;
+  }catch(error){lastError=error;console.warn("[FLIXTV] Hero source failed:",endpoint,error)}
+ }
+ heroItems=selected;
+ renderHeroDots();
+ if(heroItems.length){
+  showHero(0);
+  startHeroTimer();
+ }else{
+  $("hero").style.backgroundImage="linear-gradient(135deg,#202938,#090b10)";
+  $("hero-title").textContent="Zbulo diçka të veçantë.";
+  console.warn("[FLIXTV] No Hero artwork returned",lastError||"No backdrop results");
+ }
+}
 async function home(){
  renderContinueWatching();
  $("catalog").hidden=false;
@@ -1217,11 +1243,14 @@ async function home(){
  $("hero").hidden=false;
  if(homeDataPromise)return homeDataPromise;
  if(homeDataLoadedAt&&Date.now()-homeDataLoadedAt<5*60*1000){
-  if(heroItems.length>1)startHeroTimer();
+  if(!heroItems.length)void loadHomeHero();
+  else if(heroItems.length>1)startHeroTimer();
   return;
  }
+ const heroLoad=loadHomeHero();
  const load=(async()=>{
   await Promise.all([
+   heroLoad,
    row("trending-movies","/trending/movie/week",createTrendingMovieCard),
    loadHomeTop10(),
    row("movies","/movie/popular"),
@@ -1234,28 +1263,6 @@ async function home(){
    row("home-trending-shows","/trending/tv/week"),
    row("home-action-fantasy-shows","/discover/tv?with_genres=10759,10765&sort_by=popularity.desc")
   ]);
-  try{
-   let data=await tmdb("/trending/all/week");
-   let candidates=(data&&data.results)||[];
-   heroItems=candidates.filter(item=>(item.media_type==="movie"||item.media_type==="tv")&&item.backdrop_path).slice(0,8);
-   if(!heroItems.length){
-    data=await tmdb("/movie/popular");
-    candidates=(data&&data.results)||[];
-    heroItems=candidates.filter(item=>item.backdrop_path).slice(0,8);
-   }
-   renderHeroDots();
-   if(heroItems.length){
-    showHero(0);
-    startHeroTimer();
-   }else{
-    $("hero").style.backgroundImage="linear-gradient(135deg,#202938,#090b10)";
-    $("hero-title").textContent="Discover something great.";
-    notice("Katalogu nuk ktheu tituj të përzgjedhur.");
-   }
-  }catch(error){
-   $("hero").style.backgroundImage="linear-gradient(135deg,#202938,#090b10)";
-   notice(error.message);
-  }
  })();
  homeDataPromise=load;
  try{
