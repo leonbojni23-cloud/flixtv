@@ -2811,9 +2811,10 @@ input:focus-visible{
 #hero #hero-rating-item .bi{color:#f6d56b}
 #hero #hero-genre{display:inline-flex;align-items:center;gap:7px;min-width:0;max-width:100%;overflow:hidden;white-space:nowrap}
 #hero #hero-genre .hero-genre-entry{display:inline-flex;align-items:center;gap:5px;min-width:0;flex:0 1 auto;white-space:nowrap}
-#hero #hero-genre .hero-genre-entry .bi{font-size:.94em;line-height:1;flex:0 0 auto;opacity:.94}
+#hero #hero-genre .hero-genre-entry .hero-genre-icon{display:block;width:18px;height:18px;object-fit:contain;flex:0 0 18px;opacity:.96;filter:brightness(0) invert(1)}
 #hero #hero-genre .hero-genre-label{display:inline-block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #hero #hero-genre .hero-genre-separator{flex:0 0 auto;opacity:.55;font-weight:500}
+#hero .hero-genre-credit{display:inline-flex;align-items:center;margin-left:7px;color:rgba(255,255,255,.54);font-size:9px;font-weight:600;letter-spacing:.04em;text-decoration:none;vertical-align:middle;opacity:.78}#hero .hero-genre-credit:hover{color:#fff;opacity:1}
 #hero .hero-actions{display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:12px!important;margin:24px 0 0!important}
 #hero .hero-play{
   display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:10px!important;
