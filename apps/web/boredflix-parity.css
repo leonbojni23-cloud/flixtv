@@ -2986,3 +2986,112 @@ body.bf-reference-mode:not(.bf-movies-route):not(.bf-shows-route) #hero .hero-do
   body.bf-reference-mode #app-ambient .ambient-scene-art{transition:none!important;animation:none!important}
   body.bf-reference-mode #hero .hero-backdrop{transition:none!important;animation:none!important}
 }
+
+/* FLIXTV Home backdrop v4: exact Hero crop underneath + extended soft dissolve.
+   Keep this art pinned and crop-identical so the sharp image fades into its own blur. */
+body.bf-reference-mode #app-ambient{
+  position:fixed!important;
+  inset:0!important;
+  width:100vw!important;
+  height:100vh!important;
+  transform:none!important;
+  overflow:hidden!important;
+}
+body.bf-reference-mode #app-ambient .ambient-scene-art{
+  inset:0!important;
+  top:0!important;
+  right:auto!important;
+  bottom:auto!important;
+  left:0!important;
+  width:100%!important;
+  height:clamp(660px,92svh,1020px)!important;
+  background-size:cover!important;
+  background-repeat:no-repeat!important;
+  background-position:var(--ambient-art-position,center 32%)!important;
+  filter:blur(58px) saturate(1.82) brightness(.90)!important;
+  opacity:.72!important;
+  transform:none!important;
+  animation:none!important;
+}
+body.bf-reference-mode #app-ambient .ambient-scene.active .ambient-scene-art{
+  opacity:.82!important;
+}
+body.bf-reference-mode #app-ambient .ambient-shade{
+  background:
+    linear-gradient(180deg,rgba(5,8,14,.015) 0%,rgba(5,8,14,.035) 38%,rgba(5,8,14,.12) 66%,rgba(8,13,23,.42) 100%),
+    linear-gradient(90deg,rgba(8,13,23,.08),transparent 58%,rgba(8,13,23,.06))!important;
+}
+body.bf-reference-mode:not(.bf-movies-route):not(.bf-shows-route) #hero .hero-backdrop{
+  -webkit-mask-image:linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 34%,
+    rgba(0,0,0,.998) 42%,
+    rgba(0,0,0,.985) 50%,
+    rgba(0,0,0,.955) 58%,
+    rgba(0,0,0,.90) 66%,
+    rgba(0,0,0,.80) 74%,
+    rgba(0,0,0,.64) 82%,
+    rgba(0,0,0,.46) 88%,
+    rgba(0,0,0,.29) 93%,
+    rgba(0,0,0,.13) 97%,
+    transparent 100%
+  )!important;
+  mask-image:linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 34%,
+    rgba(0,0,0,.998) 42%,
+    rgba(0,0,0,.985) 50%,
+    rgba(0,0,0,.955) 58%,
+    rgba(0,0,0,.90) 66%,
+    rgba(0,0,0,.80) 74%,
+    rgba(0,0,0,.64) 82%,
+    rgba(0,0,0,.46) 88%,
+    rgba(0,0,0,.29) 93%,
+    rgba(0,0,0,.13) 97%,
+    transparent 100%
+  )!important;
+}
+@media(max-width:760px){
+  body.bf-reference-mode #app-ambient .ambient-scene-art{
+    height:clamp(660px,92svh,1020px)!important;
+    filter:blur(48px) saturate(1.72) brightness(.90)!important;
+    opacity:.68!important;
+  }
+  body.bf-reference-mode #app-ambient .ambient-scene.active .ambient-scene-art{opacity:.78!important}
+  body.bf-reference-mode:not(.bf-movies-route):not(.bf-shows-route) #hero .hero-backdrop{
+    -webkit-mask-image:linear-gradient(
+      to bottom,
+      #000 0%,
+      #000 29%,
+      rgba(0,0,0,.995) 38%,
+      rgba(0,0,0,.975) 47%,
+      rgba(0,0,0,.93) 56%,
+      rgba(0,0,0,.85) 65%,
+      rgba(0,0,0,.72) 74%,
+      rgba(0,0,0,.55) 83%,
+      rgba(0,0,0,.35) 91%,
+      rgba(0,0,0,.14) 97%,
+      transparent 100%
+    )!important;
+    mask-image:linear-gradient(
+      to bottom,
+      #000 0%,
+      #000 29%,
+      rgba(0,0,0,.995) 38%,
+      rgba(0,0,0,.975) 47%,
+      rgba(0,0,0,.93) 56%,
+      rgba(0,0,0,.85) 65%,
+      rgba(0,0,0,.72) 74%,
+      rgba(0,0,0,.55) 83%,
+      rgba(0,0,0,.35) 91%,
+      rgba(0,0,0,.14) 97%,
+      transparent 100%
+    )!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  body.bf-reference-mode #app-ambient .ambient-scene-art,
+  body.bf-reference-mode #hero .hero-backdrop{animation:none!important;transition:none!important}
+}
