@@ -138,25 +138,6 @@ const API=location.hostname.endsWith("github.io")?"https://flixtv-snowy.vercel.a
 })();
 let selected=null,searchTimer=null,searchRequest=0,introTimer=null,controlsTimer=null,heroItems=[],heroIndex=0,heroTimer=null,heroLayer=0,ambientLayer=0,heroBusy=false;
 const ambientPaletteCache=new Map();
-function paintAmbientCanvas(){
- const canvas=$("ambient-canvas");
- if(!canvas)return;
- const context=canvas.getContext("2d",{alpha:true});
- if(!context)return;
- const width=320,height=180;
- canvas.width=width;canvas.height=height;
- const pixels=context.createImageData(width,height);
- let seed=0x5f3759df;
- for(let i=0;i<pixels.data.length;i+=4){
-  seed=(seed*1664525+1013904223)>>>0;
-  const grain=188+((seed>>>24)&67);
-  pixels.data[i]=grain;
-  pixels.data[i+1]=grain;
-  pixels.data[i+2]=grain;
-  pixels.data[i+3]=((seed>>>16)&31)+8;
- }
- context.putImageData(pixels,0,0);
-}
 function restartHeroProgress(){
  const fill=$("hero-progress-fill");
  if(!fill)return;
@@ -175,7 +156,6 @@ function updateDesktopNavPill(){
  pill.style.transform="translate3d("+(activeRect.left-navRect.left-5)+"px,0,0)";
  pill.style.opacity="1";
 }
-paintAmbientCanvas();
 let homeDataPromise=null,homeDataLoadedAt=0;
 function notice(m){const e=$("notice");e.textContent=m;e.hidden=false;clearTimeout(notice.timer);notice.timer=setTimeout(()=>e.hidden=true,3600)}
 function modal(id,on){$(id).classList.toggle("open",on);$(id).setAttribute("aria-hidden",String(!on));document.body.classList.toggle("no-scroll",on||$("player-modal").classList.contains("open"))}
@@ -532,96 +512,6 @@ function ambientPaletteColor(hsl,lightnessOffset=0,hueOffset=0){
 function ambientFallbackPalette(){
  return {c1:"190,104,69",c2:"76,111,94",c3:"121,91,151"};
 }
-let heroSmokeCanvasState=null;
-function ensureHeroSmokeStage(){
- const hero=$("hero");if(!hero)return null;
- let stage=hero.querySelector(".hero-smoke-stage");
- if(!stage){stage=document.createElement("div");stage.className="hero-smoke-stage";stage.setAttribute("aria-hidden","true");const content=$("hero-content");if(content)hero.insertBefore(stage,content);else hero.appendChild(stage);}
- let canvas=stage.querySelector(".hero-smoke-canvas");
- if(!canvas){stage.replaceChildren();canvas=document.createElement("canvas");canvas.className="hero-smoke-canvas";canvas.width=220;canvas.height=124;stage.appendChild(canvas);}
- if(!heroSmokeCanvasState||heroSmokeCanvasState.canvas!==canvas){
-  const context=canvas.getContext("2d",{alpha:true});if(!context)return stage;
-  const size=128,grid=new Float32Array(size*size);let seed=0x6d2b79f5;
-  for(let i=0;i<grid.length;i++){seed=(seed*1664525+1013904223)>>>0;grid[i]=(seed&65535)/65535;}
-  heroSmokeCanvasState={canvas,context,grid,size,palette:[[194,104,62],[81,111,92],[132,92,151]],time:0,last:0,raf:0};
-  const noise=(x,y)=>{const st=heroSmokeCanvasState;const n=st.size;x=((x%n)+n)%n;y=((y%n)+n)%n;const x0=Math.floor(x),y0=Math.floor(y),x1=(x0+1)&(n-1),y1=(y0+1)&(n-1),fx=x-x0,fy=y-y0,sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy),g=st.grid;const a=g[y0*n+x0],b=g[y0*n+x1],c=g[y1*n+x0],d=g[y1*n+x1];return(a+(b-a)*sx)*(1-sy)+(c+(d-c)*sx)*sy;};
-  const fbm=(x,y)=>{let sum=0,weight=.55,total=0;for(let o=0;o<4;o++){sum+=noise(x,y)*weight;total+=weight;x=x*2.03+17.1;y=y*2.01-9.7;weight*=.52;}return sum/total;};
-  const smooth=(a,b,v)=>{const q=Math.max(0,Math.min(1,(v-a)/(b-a)));return q*q*(3-2*q);};
-  const render=now=>{
-   const st=heroSmokeCanvasState;if(!st||st.canvas!==canvas)return;
-   if(document.hidden||window.FlixPlayerFocus?.isActive()){st.raf=0;return;}
-   if(now-st.last<68){st.raf=requestAnimationFrame(render);return;}
-   st.last=now;st.time+=.018;const w=canvas.width,h=canvas.height,p=st.palette,t=st.time,frame=context.createImageData(w,h),data=frame.data;
-   for(let y=0;y<h;y++){const ny=y/h;for(let x=0;x<w;x++){const nx=x/w;
-    const wx=(fbm(nx*2.1+31+t*.19,ny*2+7-t*.08)-.5)*1.25,wy=(fbm(nx*2.4-13-t*.11,ny*2.8+21+t*.14)-.5)*.92;
-    const sx=(nx+wx)*3.15+t*.13,sy=(ny+wy)*2.25-t*.085;
-    const broad=fbm(sx*5.2,sy*3.7),detail=fbm(sx*13+43,sy*11-19),filaments=1-Math.abs(2*detail-1);
-    const density=smooth(.43,.66,broad+(filaments-.5)*.18),rising=smooth(.04,.30,ny)*(1-smooth(.86,1.08,ny)),plume=smooth(.04,.95,1-Math.abs(nx-.5)*1.78);
-    const alpha=Math.min(196,Math.max(0,(density-.055)*286*(.58+detail*.68)*rising*plume));if(alpha<1)continue;
-    const mix=Math.max(0,Math.min(1,detail*.85+ny*.12)),a=p[0],b=p[1],c=p[2],i=(y*w+x)*4;
-    data[i]=Math.min(255,a[0]*(1-mix)*.48+b[0]*mix*.34+c[0]*.18+22);data[i+1]=Math.min(255,a[1]*(1-mix)*.48+b[1]*mix*.34+c[1]*.18+22);data[i+2]=Math.min(255,a[2]*(1-mix)*.48+b[2]*mix*.34+c[2]*.18+24);data[i+3]=alpha;
-   }}
-   context.putImageData(frame,0,0);st.raf=requestAnimationFrame(render);
-  };
-  heroSmokeCanvasState.render=render;
-  heroSmokeCanvasState.raf=requestAnimationFrame(render);
- }
- if(heroSmokeCanvasState&&!heroSmokeCanvasState.raf&&!document.hidden&&!window.FlixPlayerFocus?.isActive()&&heroSmokeCanvasState.render)heroSmokeCanvasState.raf=requestAnimationFrame(heroSmokeCanvasState.render);
- return stage;
-}
-let pageSmokeState=null;
-function ensurePageSmokeCanvas(){
- const ambient=$("app-ambient");if(!ambient)return null;
- let canvas=ambient.querySelector(".page-smoke-canvas");
- if(!canvas){
-  canvas=document.createElement("canvas");canvas.className="page-smoke-canvas";
-  canvas.setAttribute("aria-hidden","true");canvas.width=168;canvas.height=300;ambient.appendChild(canvas);
- }
- if(!pageSmokeState||pageSmokeState.canvas!==canvas){
-  const context=canvas.getContext("2d",{alpha:true,desynchronized:true});if(!context)return null;
-  const size=128,grid=new Float32Array(size*size);let seed=0x3c6ef372;
-  for(let i=0;i<grid.length;i++){seed=(seed*1664525+1013904223)>>>0;grid[i]=(seed&65535)/65535;}
-  const noise=(x,y)=>{x=((x%size)+size)%size;y=((y%size)+size)%size;const x0=Math.floor(x),y0=Math.floor(y),x1=(x0+1)&127,y1=(y0+1)&127,fx=x-x0,fy=y-y0,sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy),a=grid[y0*size+x0],b=grid[y0*size+x1],c=grid[y1*size+x0],d=grid[y1*size+x1];return(a+(b-a)*sx)*(1-sy)+(c+(d-c)*sx)*sy;};
-  const fbm=(x,y)=>{let sum=0,w=.58,total=0;for(let o=0;o<3;o++){sum+=noise(x,y)*w;total+=w;x=x*2.02+13.7;y=y*2.01-8.3;w*=.5;}return sum/total;};
-  const smooth=(a,b,v)=>{const q=Math.max(0,Math.min(1,(v-a)/(b-a)));return q*q*(3-2*q);};
-  pageSmokeState={canvas,context,palette:[[125,94,82],[83,108,112],[119,91,137]],targetPalette:[[125,94,82],[83,108,112],[119,91,137]],time:0,last:0,raf:0,fbm,smooth};
-  const render=now=>{
-   const st=pageSmokeState;if(!st||st.canvas!==canvas)return;
-   if(document.hidden||window.FlixPlayerFocus?.isActive()){st.raf=0;return;}
-   if(now-st.last<55){st.raf=requestAnimationFrame(render);return;}
-   const dt=st.last?Math.min(2,(now-st.last)/55):1;st.last=now;st.time+=.010*dt;
-   const w=canvas.width,h=canvas.height,t=st.time,p=st.palette,frame=context.createImageData(w,h),data=frame.data;
-   for(let y=0;y<h;y++){const ny=y/h;for(let x=0;x<w;x++){const nx=x/w;
-    // Broad, gently rising currents with fine filament detail: slow liquid-smoke motion.
-    const bend=(fbm(nx*1.8+11+t*.075,ny*1.8-7-t*.035)-.5)*1.12;
-    const flow=(fbm(nx*1.15-5-t*.04,ny*2.0+17+t*.045)-.5)*.76;
-    const sx=(nx+bend)*2.65+t*.035,sy=(ny+flow)*1.85-t*.025;
-    const body=fbm(sx*2.7,sy*2.55),detail=fbm(sx*6.5+29,sy*5.8-13);
-    const filaments=1-Math.abs(detail*2-1);
-    const ribbons=smooth(.43,.64,body+(filaments-.5)*.13);
-    const vertical=smooth(.015,.20,ny)*(1-smooth(.94,1.08,ny));
-    const side=smooth(-.04,.24,nx)*(1-smooth(.76,1.04,nx));
-    const alpha=Math.min(232,Math.max(0,(ribbons-.12)*330*vertical*side*(.82+detail*.52)));
-    if(alpha<1)continue;
-    const mix=Math.max(0,Math.min(1,detail*.78+ny*.12)),i=(y*w+x)*4;
-    data[i]=p[0][0]*(1-mix)*.62+p[1][0]*mix*.27+p[2][0]*.11;
-    data[i+1]=p[0][1]*(1-mix)*.62+p[1][1]*mix*.27+p[2][1]*.11;
-    data[i+2]=p[0][2]*(1-mix)*.62+p[1][2]*mix*.27+p[2][2]*.11;
-    data[i+3]=alpha;
-   }}
-   context.putImageData(frame,0,0);st.raf=requestAnimationFrame(render);
-  };
-  pageSmokeState.render=render;
-  pageSmokeState.raf=requestAnimationFrame(render);
- }
- if(pageSmokeState&&!pageSmokeState.raf&&!document.hidden&&!window.FlixPlayerFocus?.isActive()&&pageSmokeState.render)pageSmokeState.raf=requestAnimationFrame(pageSmokeState.render);
- return canvas;
-}
-function updatePageSmokePalette(colors){
- const canvas=ensurePageSmokeCanvas();if(!canvas||!pageSmokeState)return;
- const rgb=value=>String(value||"80,92,110").split(",").map(channel=>Math.max(0,Math.min(255,Number(channel)||0)));
- pageSmokeState.targetPalette=[rgb(colors.c1),rgb(colors.c2),rgb(colors.c3)];
-}
 function readAmbientPalette(imageUrl){
  if(!imageUrl)return Promise.resolve(null);
  if(ambientPaletteCache.has(imageUrl))return ambientPaletteCache.get(imageUrl);
@@ -694,15 +584,6 @@ async function updateAmbientScene(imageUrl,paletteUrl,request){
  if(request!==showHero.requestId)return;
  const colors=palette||ambientFallbackPalette();
  // The legacy 2D page-smoke canvas is hidden by the active WebGL design; skip its CPU animation.
- const root=document.documentElement;
- const toRgb=value=>String(value||"").split(",").map(channel=>Math.max(0,Math.min(255,Number(channel)||0)));
- const primary=toRgb(colors.c1),secondary=toRgb(colors.c2),tertiary=toRgb(colors.c3);
- const baseRgb=primary.map(value=>Math.round(value*.13+4)).join(",");
- root.style.setProperty("--hero-smoke-one",primary.join(","));
- root.style.setProperty("--hero-smoke-two",secondary.join(","));
- root.style.setProperty("--hero-smoke-three",tertiary.join(","));
- root.style.setProperty("--hero-background-rgb",baseRgb);
- window.dispatchEvent(new CustomEvent("flxtv:ambient-palette"));
  const nextLayer=ambientLayer===0?1:0;
  const next=$("app-ambient-scene-"+(nextLayer===0?"a":"b"));
  const current=$("app-ambient-scene-"+(ambientLayer===0?"a":"b"));
@@ -2707,37 +2588,13 @@ function triggerHeroTitleFlicker(){
  clearTimeout(triggerHeroTitleFlicker.cleanupTimer);
  triggerHeroTitleFlicker.cleanupTimer=setTimeout(()=>visibleTitle.classList.remove("is-flickering"),440);
 }
-let flixScrollIdleTimer=0;
-function pauseScrollHeavyWork(){
- if(heroSmokeCanvasState?.raf){cancelAnimationFrame(heroSmokeCanvasState.raf);heroSmokeCanvasState.raf=0;}
- if(pageSmokeState?.raf){cancelAnimationFrame(pageSmokeState.raf);pageSmokeState.raf=0;}
-}
-function resumeScrollHeavyWork(){
- if(document.hidden||window.FlixPlayerFocus?.isActive()||$("player-modal")?.classList.contains("open")||$("home-page")?.hidden||$("hero")?.hidden)return;
- ensureHeroSmokeStage();
- ensurePageSmokeCanvas();
-}
-const onFlixVerticalScroll=()=>{
- if(window.FlixPlayerFocus?.isActive())return;
- pauseScrollHeavyWork();
- clearTimeout(flixScrollIdleTimer);
- flixScrollIdleTimer=setTimeout(resumeScrollHeavyWork,520);
-};
-// The app itself is the vertical scroller. Window-only listeners miss element scroll events.
-const flixAppScroller=$("app");
-if(flixAppScroller)flixAppScroller.addEventListener("scroll",onFlixVerticalScroll,{passive:true});
-window.addEventListener("scroll",onFlixVerticalScroll,{passive:true});
-
 window.addEventListener("flxtv:player-focus",event=>{
  const focused=!!event.detail?.active;
  if(focused){
   clearInterval(heroTimer);heroTimer=null;
   clearTimeout(showHero.contentTimer);
   clearTimeout(triggerHeroTitleFlicker.cleanupTimer);
-  if(heroSmokeCanvasState?.raf){cancelAnimationFrame(heroSmokeCanvasState.raf);heroSmokeCanvasState.raf=0;}
-  if(pageSmokeState?.raf){cancelAnimationFrame(pageSmokeState.raf);pageSmokeState.raf=0;}
  }else{
-  resumeScrollHeavyWork();
   if(heroItems.length>1)startHeroTimer();
  }
 });
