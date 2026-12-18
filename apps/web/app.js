@@ -519,7 +519,211 @@ function renderHeroDots(){
 }
 // Keep the artwork crop predictable; this helper is used before the backdrop is revealed.
 function heroFocusPosition(item){
- return "center 34%";
+ const supplied=item.hero_focus||item.backdrop_position;
+ if(typeof supplied==="string"&&supplied.trim())return supplied;
+ return kind(item)==="tv"?"center 28%":"center 32%";
+}
+async function resolveHeroLogo(item){
+ const media=kind(item),key=media+":"+item.id;
+ if(!heroLogoCache.has(key)){
+  const request=tmdb("/"+media+"/"+item.id+"/images?include_image_language=en,null")
+   .then(data=>{
+    const logos=Array.isArray(data.logos)?data.logos.filter(x=>x&&x.file_path):[];
+    logos.sort((a,b)=>{
+     const score=x=>(x.iso_639_1==="en"?3:x.iso_639_1===null?2:0)+(Number(x.width)||0)/100000;
+     return score(b)-score(a);
+    });
+    return logos[0]?.file_path||"";
+   }).catch(()=> "");
+  heroLogoCache.set(key,request);
+ }
+ return heroLogoCache.get(key);
+}
+async function applyHeroLogo(item,request){
+ const image=$("hero-title-logo"),fallback=$("hero-title");
+ if(!image||!fallback)return;
+ // Keep the title area blank while artwork is being resolved. Never flash the
+ // plain-text fallback before the actual logo has had a chance to load.
+ image.hidden=true;
+ fallback.hidden=true;
+ try{
+  // Do not leave the hero title blank if TMDB's artwork endpoint stalls.
+  const path=await Promise.race([
+   resolveHeroLogo(item),
+   new Promise(resolve=>setTimeout(()=>resolve(""),1400))
+  ]);
+  if(request!==showHero.requestId)return;
+  if(!path){image.removeAttribute("src");fallback.hidden=false;return}
+  const source=IMG+"w500"+path;
+  const preload=new Image();
+  preload.decoding="async";
+  preload.onload=()=>{
+   if(request!==showHero.requestId)return;
+   image.onload=null;
+   image.onerror=null;
+   image.alt=title(item);
+   image.src=source;
+   image.hidden=false;
+  };
+  preload.onerror=()=>{
+   if(request!==showHero.requestId)return;
+   image.removeAttribute("src");
+   fallback.hidden=false;
+  };
+  preload.src=source;
+ }catch(_){
+  if(request===showHero.requestId){image.hidden=true;fallback.hidden=false}
+ }
+}
+
+/* Extract two dominant artwork colors once per hero cover using a tiny sampling canvas. */
+function ambientClamp(value,min,max){return Math.max(min,Math.min(max,value))}
+function ambientRgbToHsl(r,g,b){
+ r/=255;g/=255;b/=255;
+ const max=Math.max(r,g,b),min=Math.min(r,g,b),delta=max-min;
+ let h=0,s=0,l=(max+min)/2;
+ if(delta){
+  s=delta/(1-Math.abs(2*l-1));
+  if(max===r)h=((g-b)/delta)%6;
+  else if(max===g)h=(b-r)/delta+2;
+  else h=(r-g)/delta+4;
+  h=(h*60+360)%360;
+ }
+ return {h,s:s*100,l:l*100};
+}
+function ambientHslToRgb(h,s,l){
+ h=((h%360)+360)%360;s=ambientClamp(s,0,100)/100;l=ambientClamp(l,0,100)/100;
+ const c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs((h/60)%2-1)),m=l-c/2;
+ let r=0,g=0,b=0;
+ if(h<60){r=c;g=x}else if(h<120){r=x;g=c}else if(h<180){g=c;b=x}
+ else if(h<240){g=x;b=c}else if(h<300){r=x;b=c}else{r=c;b=x}
+ return [r,g,b].map(v=>Math.round((v+m)*255));
+}
+function ambientFallbackPalette(){
+ return {c1:"210,92,68",c2:"74,112,174",c3:"148,82,156"};
+}
+function readAmbientPalette(imageUrl){
+ if(!imageUrl)return Promise.resolve(null);
+ if(ambientPaletteCache.has(imageUrl))return ambientPaletteCache.get(imageUrl);
+ const task=new Promise(resolve=>{
+  const image=new Image();
+  image.crossOrigin="anonymous";
+  image.decoding="async";
+  image.onload=()=>{
+   try{
+    const canvas=document.createElement("canvas");
+    canvas.width=64;canvas.height=64;
+    const context=canvas.getContext("2d",{willReadFrequently:true});
+    if(!context){resolve(null);return}
+    context.drawImage(image,0,0,64,64);
+    const pixels=context.getImageData(0,0,64,64).data;
+    // Build a hue histogram from the whole cover, retaining two genuinely different artwork colors.
+    const bins=Array.from({length:36},()=>({weight:0,r:0,g:0,b:0,count:0}));
+    for(let i=0;i<pixels.length;i+=4){
+     const r=pixels[i],g=pixels[i+1],b=pixels[i+2],alpha=pixels[i+3];
+     if(alpha<170)continue;
+     const high=Math.max(r,g,b),low=Math.min(r,g,b);
+     if(high<18||low>248)continue;
+     const saturation=high===0?0:(high-low)/high;
+     const hsl=ambientRgbToHsl(r,g,b);
+     // Keep muted film colors in the mix, but prioritize visible chromatic areas over black bars/highlights.
+     if(saturation<.075)continue;
+     let hue=hsl.h;
+     const luminance=hsl.l/100;
+     const chromaWeight=.24+saturation*.76;
+     const midtoneWeight=.58+.42*(1-Math.min(1,Math.abs(luminance-.50)/.50));
+     const weight=chromaWeight*midtoneWeight;
+     const bin=bins[Math.min(35,Math.floor(hue/10))];
+     bin.weight+=weight;bin.r+=r*weight;bin.g+=g*weight;bin.b+=b*weight;bin.count++;
+    }
+    const ranked=bins.filter(bin=>bin.weight>0).sort((a,b)=>b.weight-a.weight);
+    if(!ranked.length){resolve(null);return}
+    const colorFromBin=bin=>({
+     rgb:[bin.r/bin.weight,bin.g/bin.weight,bin.b/bin.weight],
+     hsl:ambientRgbToHsl(bin.r/bin.weight,bin.g/bin.weight,bin.b/bin.weight),
+     weight:bin.weight
+    });
+    const first=colorFromBin(ranked[0]);
+    const hueDistance=(a,b)=>{const d=Math.abs(a-b)%360;return Math.min(d,360-d)};
+    // Prefer the strongest second hue that is visually distinct from the primary.
+    const secondBin=ranked.find(bin=>hueDistance(colorFromBin(bin).hsl.h,first.hsl.h)>=24)||
+      ranked.find(bin=>bin!==ranked[0])||ranked[0];
+    const second=colorFromBin(secondBin);
+    const makeCinematic=color=>{
+     const saturation=ambientClamp(color.hsl.s*.92,54,88);
+     const light=ambientClamp(color.hsl.l,42,62);
+     return ambientHslToRgb(color.hsl.h,saturation,light).join(",");
+    };
+    const c1=makeCinematic(first);
+    const c2=makeCinematic(second);
+    // Keep the two strongest distinct hues from the actual cover; the third field is a restrained blend.
+    resolve({c1,c2,c3:c2,dominantHue:first.hsl.h,secondaryHue:second.hsl.h});   }catch(_){resolve(null)}
+  };
+  image.onerror=()=>resolve(null);
+  image.src=imageUrl;
+ });
+ ambientPaletteCache.set(imageUrl,task);
+ if(ambientPaletteCache.size>28)ambientPaletteCache.delete(ambientPaletteCache.keys().next().value);
+ return task;
+}
+async function updateAmbientScene(imageUrl,paletteUrl,request,artPosition){
+ // Prepare the matching artwork first. The image has already been loaded by Hero,
+ // so the fixed wallpaper can start blending without waiting for color extraction.
+ const nextLayer=ambientLayer===0?1:0;
+ const next=$("app-ambient-scene-"+(nextLayer===0?"a":"b"));
+ const current=$("app-ambient-scene-"+(ambientLayer===0?"a":"b"));
+ if(!next||!current)return;
+ const art=next.querySelector(".ambient-scene-art");
+ if(art){
+  art.style.backgroundImage=imageUrl?'url("'+imageUrl+'")':'linear-gradient(135deg,#303b27,#171b11)';
+  next.style.setProperty("--ambient-art-position",artPosition||"center 32%");
+  art.style.backgroundSize="cover";
+ }
+ let palette=null;
+ // The same-origin TMDB proxy is the reliable CORS-safe source for pixel sampling.
+ if(paletteUrl){try{palette=await readAmbientPalette(paletteUrl)}catch(_){}}
+ if(!palette&&imageUrl&&imageUrl!==paletteUrl){try{palette=await readAmbientPalette(imageUrl)}catch(_){}}
+ if(request!==showHero.requestId)return;
+ const colors=palette||ambientFallbackPalette();
+ next.style.setProperty("--ambient-c1",colors.c1);
+ next.style.setProperty("--ambient-c2",colors.c2);
+ next.style.setProperty("--ambient-c3",colors.c3);
+ requestAnimationFrame(()=>{
+  if(request!==showHero.requestId)return;
+  next.classList.add("active");
+  current.classList.remove("active");
+  ambientLayer=nextLayer;
+ });
+}
+
+
+function updateHeroDots(){
+ const container=$("hero-dots");
+ if(!container)return;
+ container.querySelectorAll(".hero-dot").forEach((dot,index)=>{
+  const active=index===heroIndex;
+  dot.classList.toggle("active",active);
+  dot.setAttribute("aria-current",active?"true":"false");
+  dot.setAttribute("aria-pressed",active?"true":"false");
+ });
+}
+function renderHeroDots(){
+ const container=$("hero-dots");
+ if(!container)return;
+ const dots=heroItems.map((item,index)=>{
+  const dot=document.createElement("button");
+  dot.type="button";
+  dot.className="hero-dot";
+  dot.setAttribute("aria-label","Shfaq "+title(item));
+  dot.addEventListener("click",()=>{
+   if(index===heroIndex)return;
+   showHero(index);
+   startHeroTimer();
+  });
+  return dot;
+ });
+ container.replaceChildren(...dots);
+ updateHeroDots();
 }
 function showHero(index){
  if(!heroItems.length)return;
@@ -1247,14 +1451,11 @@ async function home(){
  $("hero").hidden=false;
  if(homeDataPromise)return homeDataPromise;
  if(homeDataLoadedAt&&Date.now()-homeDataLoadedAt<5*60*1000){
-  if(!heroItems.length)void loadHomeHero();
-  else if(heroItems.length>1)startHeroTimer();
+  if(heroItems.length>1)startHeroTimer();
   return;
  }
- const heroLoad=loadHomeHero();
  const load=(async()=>{
   await Promise.all([
-   heroLoad,
    row("trending-movies","/trending/movie/week",createTrendingMovieCard),
    loadHomeTop10(),
    row("movies","/movie/popular"),
@@ -1267,6 +1468,28 @@ async function home(){
    row("home-trending-shows","/trending/tv/week"),
    row("home-action-fantasy-shows","/discover/tv?with_genres=10759,10765&sort_by=popularity.desc")
   ]);
+  try{
+   let data=await tmdb("/trending/all/week");
+   let candidates=(data&&data.results)||[];
+   heroItems=candidates.filter(item=>(item.media_type==="movie"||item.media_type==="tv")&&item.backdrop_path).slice(0,8);
+   if(!heroItems.length){
+    data=await tmdb("/movie/popular");
+    candidates=(data&&data.results)||[];
+    heroItems=candidates.filter(item=>item.backdrop_path).slice(0,8);
+   }
+   renderHeroDots();
+   if(heroItems.length){
+    showHero(0);
+    startHeroTimer();
+   }else{
+    $("hero").style.backgroundImage="linear-gradient(135deg,#202938,#090b10)";
+    $("hero-title").textContent="Discover something great.";
+    notice("Katalogu nuk ktheu tituj të përzgjedhur.");
+   }
+  }catch(error){
+   $("hero").style.backgroundImage="linear-gradient(135deg,#202938,#090b10)";
+   notice(error.message);
+  }
  })();
  homeDataPromise=load;
  try{
