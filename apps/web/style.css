@@ -6977,6 +6977,7 @@ html.flxtv-player-active,body.flxtv-player-active{background:#000!important}
   #player-modal.open .player-actions #player-close{transition:none!important}
 }
 
+.player-modal .player-header-title{display:block;flex:1 1 auto;min-width:0;max-width:min(68vw,520px);overflow:hidden;color:rgba(255,255,255,.96);font-size:13px;font-weight:650;line-height:1.25;letter-spacing:.1px;white-space:nowrap;text-overflow:ellipsis;pointer-events:none;text-shadow:0 1px 8px rgba(0,0,0,.5)}
 /* iOS player Back button: keep it at the upper-left edge with a left-facing icon. */
 #player-modal.open .player-actions{
   top:calc(env(safe-area-inset-top,0px) + 16px)!important;
