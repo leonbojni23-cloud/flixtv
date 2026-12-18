@@ -453,10 +453,49 @@ function toggleHeroSaved(item){
   notice("Nuk u ruajt në këtë pajisje.");
  }
 }
-function heroGenreLabel(item){
- const ids=Array.isArray(item.genre_ids)?item.genre_ids:(Array.isArray(item.genres)?item.genres.map(g=>g.id):[]);
- const names=ids.map(id=>genreSq&&genreSq[id]).filter(Boolean);
- return names.slice(0,2).join(" · ");
+const heroGenreIconClass={
+ 28:"bi-lightning-charge-fill",12:"bi-compass-fill",16:"bi-film",35:"bi-emoji-laughing",
+ 80:"bi-fingerprint",99:"bi-camera-video",18:"bi-chat-square-quote",10751:"bi-people-fill",
+ 14:"bi-stars",36:"bi-hourglass-split",27:"bi-emoji-dizzy",10402:"bi-music-note-beamed",
+ 9648:"bi-eye",10749:"bi-heart-fill",878:"bi-telescope",10770:"bi-tv",53:"bi-eye-slash",
+ 10752:"bi-shield-fill",37:"bi-sunset-fill",10759:"bi-signpost-split",10762:"bi-balloon",
+ 10763:"bi-newspaper",10764:"bi-camera-reels",10765:"bi-moon-stars",10766:"bi-heart-pulse",
+ 10767:"bi-mic-fill",10768:"bi-bank"
+};
+function renderHeroGenres(item){
+ const target=$("hero-genre");
+ if(!target)return false;
+ const rawIds=Array.isArray(item.genre_ids)?item.genre_ids:(Array.isArray(item.genres)?item.genres.map(g=>g.id):[]);
+ const ids=[];
+ rawIds.forEach(value=>{
+  const id=Number(value);
+  if(Number.isFinite(id)&&genreSq[id]&&heroGenreIconClass[id]&&!ids.includes(id)&&ids.length<2)ids.push(id);
+ });
+ const fragment=document.createDocumentFragment();
+ ids.forEach((id,index)=>{
+  if(index){
+   const separator=document.createElement("span");
+   separator.className="hero-genre-separator";
+   separator.textContent="·";
+   separator.setAttribute("aria-hidden","true");
+   fragment.appendChild(separator);
+  }
+  const entry=document.createElement("span");
+  entry.className="hero-genre-entry";
+  entry.setAttribute("data-genre-id",String(id));
+  const icon=document.createElement("i");
+  icon.className="bi "+heroGenreIconClass[id];
+  icon.setAttribute("aria-hidden","true");
+  const label=document.createElement("span");
+  label.className="hero-genre-label";
+  label.textContent=genreSq[id];
+  entry.appendChild(icon);
+  entry.appendChild(label);
+  fragment.appendChild(entry);
+ });
+ while(target.firstChild)target.removeChild(target.firstChild);
+ target.appendChild(fragment);
+ return ids.length>0;
 }
 function heroFocusPosition(item){
  const supplied=item.hero_focus||item.backdrop_position;
@@ -733,9 +772,8 @@ function showHero(index){
    const releaseYear=year(item);
    $("hero-year").textContent=releaseYear;
    $("hero-year-item").hidden=!releaseYear;
-   const genre=heroGenreLabel(item);
-   $("hero-genre").textContent=genre;
-   $("hero-genre-item").hidden=!genre;
+   const hasGenres=renderHeroGenres(item);
+   $("hero-genre-item").hidden=!hasGenres;
    $("hero-eyebrow").hidden=true;
    $("hero-play").onclick=()=>{
     try{
