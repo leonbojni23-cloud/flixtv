@@ -489,6 +489,67 @@ function genreIconMarkup(id){
 function genreMarkup(genres){
  return (genres||[]).slice(0,4).map(g=>'<span class="movie-genre-item" data-genre-id="'+Number(g.id)+'">'+genreIconMarkup(g.id)+'<span>'+escapeHtml(g.name)+'</span></span>').join('');
 }
+ function updateHeroDots(){
+ const container=$("hero-dots");
+ if(!container)return;
+ container.querySelectorAll(".hero-dot").forEach((dot,index)=>{
+  const active=index===heroIndex;
+  dot.classList.toggle("active",active);
+  dot.setAttribute("aria-current",active?"true":"false");
+  dot.setAttribute("aria-pressed",active?"true":"false");
+ });
+}
+function renderHeroDots(){
+ const container=$("hero-dots");
+ if(!container)return;
+ const dots=heroItems.map((item,index)=>{
+  const dot=document.createElement("button");
+  dot.type="button";
+  dot.className="hero-dot";
+  dot.setAttribute("aria-label","Shfaq "+title(item));
+  dot.addEventListener("click",()=>{
+   if(index===heroIndex)return;
+   showHero(index);
+   startHeroTimer();
+  });
+  return dot;
+ });
+ container.replaceChildren(...dots);
+ updateHeroDots();
+}
+function showHero(index){
+ if(!heroItems.length)return;
+ heroIndex=(index+heroItems.length)%heroItems.length;
+ updateHeroDots();
+ const item=heroItems[heroIndex];
+ const request=++showHero.requestId;
+ restartHeroProgress();
+ const nextLayer=heroLayer===0?1:0;
+ const next=$(nextLayer===0?"hero-bg-a":"hero-bg-b");
+ const current=$(heroLayer===0?"hero-bg-a":"hero-bg-b");
+ const path=item.backdrop_path;
+ if(!path){
+  notice("Ky titull nuk ka fotografi horizontale për Hero.");
+  return;
+ }
+ const originalUrl=IMG+"original"+path;
+ const primaryUrl=IMG+"w1280"+path;
+ const hero=$("hero");
+ const preload=new Image();
+ preload.decoding="async";
+ preload.fetchPriority="high";
+ preload.onload=()=>commitHero(primaryUrl);
+ preload.onerror=()=>{
+  if(request!==showHero.requestId)return;
+  const fallback=new Image();
+  fallback.decoding="async";
+  fallback.onload=()=>commitHero(originalUrl);
+  fallback.onerror=()=>{
+   if(request!==showHero.requestId)return;
+   notice("Fotografia e Hero nuk u ngarkua. Po ruaj titullin aktual për të shmangur mospërputhjen.");
+  };
+  fallback.src=originalUrl;
+ };
  function commitHero(loadedUrl){
   if(request!==showHero.requestId)return;
   const image='url("'+loadedUrl+'")';
