@@ -35,8 +35,6 @@ const API_HANDLERS = new Set([
   "tmdb-image.js",
   "translate.js",
   "imdb-videos.js",
-  "streams.js",
-  "subtitles.js",
   "sports.js",
   "pwa-icon.js"
 ]);
@@ -181,8 +179,7 @@ const server = http.createServer(async (req, res) => {
 
   // Vercel-style client routes are served by the same app shell.
   if (pathname === "/" || pathname.startsWith("/browse/") || pathname === "/library" ||
-      pathname === "/search" || pathname === "/streamimdb-sandbox" ||
-      pathname === "/daddylive" || !path.extname(pathname)) {
+      pathname === "/search" || pathname === "/daddylive" || !path.extname(pathname)) {
     return serveFile(req, res, path.join(WEB_ROOT, "index.html")) || sendJson(res, 404, { error: "App shell not found" });
   }
 

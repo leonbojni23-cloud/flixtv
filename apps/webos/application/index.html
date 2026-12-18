@@ -49,7 +49,7 @@ html, body {
   overflow: hidden;
 }
 
-#cinesrc-frame {
+#bingeapi-frame {
   display: block;
   position: absolute;
   inset: 0;
@@ -139,7 +139,7 @@ body.player-open {
   overflow: hidden;
 }
 
-/* Release TV rendering resources while CineSRC is playing. */
+/* Release TV rendering resources while BingeAPI is playing. */
 body.player-open > #bg,
 body.player-open > #bgBlur,
 body.player-open > #shade,
@@ -210,14 +210,14 @@ body.player-open > #home {
 <!-- Series and episodes -->
 <main id="series-view" hidden></main>
 
-<!-- CineSRC player -->
+<!-- BingeAPI movie and series player -->
 <main id="player-view" hidden>
 
   <div id="player-loading">
     Loading player...
   </div>
 
-  <iframe id="cinesrc-frame" title="FLIXTV video player" src="about:blank"
+  <iframe id="bingeapi-frame" title="FLIXTV video player" src="about:blank"
     allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
     allowfullscreen referrerpolicy="no-referrer"></iframe>
 
@@ -380,7 +380,7 @@ body.player-open > #home {
 <script src="features/profiles.js"></script>
 <script src="app.js"></script>
 
-<!-- CineSRC player: load after app.js and before details.js -->
+<!-- BingeAPI player: load after app.js and before details.js -->
 <script src="features/bingeapi-player.js"></script>
 
 <script src="features/details.js"></script>

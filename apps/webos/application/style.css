@@ -1348,7 +1348,7 @@ main#home{padding:0 76px!important;transition:none!important;will-change:auto!im
 .row:not(.poster-row) .card{width:258px!important}
 .tv-loading{padding:35px 0;color:#aeb4c0;font-size:22px}
 #player-view{background:#000!important;z-index:2147483000!important}
-#cinesrc-frame{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;border:0!important;background:#000!important}
+#bingeapi-frame{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;border:0!important;background:#000!important}
 #player-loading{font-size:22px!important;background:#000!important;color:#fff!important}
 #player-back{top:36px!important;left:48px!important;min-width:58px!important;width:58px!important;height:58px!important;padding:0!important;border-radius:50%!important;background:rgba(255,255,255,.12)!important;border:1px solid rgba(255,255,255,.28)!important;backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)!important;opacity:1!important;visibility:visible!important;transform:none!important;transition:none!important}
 #player-back span{display:none!important}

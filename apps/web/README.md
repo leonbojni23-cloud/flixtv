@@ -1,11 +1,24 @@
-# FLIXTV Desktop Preview
+# FLIXTV Web / PWA
 
-The desktop preview runs the same UI source used by the LG webOS app, served locally by `tools/dev-server.js`.
+This directory contains the production web app served by Railway.
 
-From the repository root:
+## Playback
+
+BingeAPI is the only movie and series player:
+
+- Movie: `https://bingeapi.st/embed/movie/{tmdbId}`
+- Episode: `https://bingeapi.st/embed/tv/{tmdbId}/{season}/{episode}`
+
+The PWA uses BingeAPI's built-in playback, subtitles, resume, and episode progression. It has no alternate VOD provider or native HLS player. TMDB remains the metadata and catalogue API.
+
+## Local development
+
+From this directory:
 
 ```bash
-npm run dev
+node server.js
 ```
 
-Open http://localhost:3000 and set the viewport to 1920×1080. Use arrow keys, Enter and Escape. Platform-only webOS system APIs are not available in a desktop browser.
+Open `http://localhost:8080`. The `/health` endpoint is used for service health checks.
+
+The root repository's `npm run dev` is a separate webOS preview workflow; it does not launch this PWA.

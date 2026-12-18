@@ -19,10 +19,6 @@
       "use": "@vercel/static"
     },
     {
-      "src": "streamimdb-sandbox.html",
-      "use": "@vercel/static"
-    },
-    {
       "src": "app.js",
       "use": "@vercel/static"
     },
@@ -47,14 +43,6 @@
       "use": "@vercel/node"
     },
     {
-      "src": "api/streams.js",
-      "use": "@vercel/node"
-    },
-    {
-      "src": "api/subtitles.js",
-      "use": "@vercel/node"
-    },
-    {
       "src": "boredflix-parity.js",
       "use": "@vercel/static"
     },
@@ -75,10 +63,6 @@
     {
       "source": "/apple-touch-icon.png",
       "destination": "/api/pwa-icon"
-    },
-    {
-      "source": "/streamimdb-sandbox",
-      "destination": "/streamimdb-sandbox.html"
     },
     {
       "source": "/daddylive",

@@ -41,8 +41,13 @@ async function waitForServer() {
     assert.equal(localeResponse.status, 200, "profile locale runtime must be served");
     const localeSource = await localeResponse.text();
     assert.ok(localeSource.includes("setLanguage"), "profile locale runtime must expose profile language switching");
-    const invalidSubtitleLanguage = await fetch(base + "/api/subtitles.js?tmdb_id=123&type=movie&languages=xx");
-    assert.equal(invalidSubtitleLanguage.status, 400, "subtitle API must reject unsupported profile languages");
+    assert.ok(rootHtml.includes('id="bingeapi-frame"'), "main app must mount the BingeAPI iframe");
+    assert.ok(!rootHtml.toLowerCase().includes("cinesrc"), "main app must not ship legacy CineSRC markup");
+    const appSourceResponse = await fetch(base + "/app.js");
+    assert.equal(appSourceResponse.status, 200, "main app JavaScript must be served");
+    const appSource = await appSourceResponse.text();
+    assert.ok(appSource.includes("https://bingeapi.st"), "BingeAPI must be the configured movie and series provider");
+    assert.ok(!/cinesrc|videasy|resolved-video|streamimdb|Hls/i.test(appSource), "legacy movie and series players must be absent");
 
     const translationPost = await fetch(base + "/api/translate.js", {
       method: "POST",

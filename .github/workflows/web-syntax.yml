@@ -4,6 +4,7 @@ on:
     branches: [main, feature/boredflix-visual-parity]
     paths:
       - "apps/web/**"
+      - "apps/webos/**"
       - ".github/workflows/web-syntax.yml"
   pull_request:
     branches: [main]
@@ -22,3 +23,7 @@ jobs:
         run: |
           node --check apps/web/app.js
           node --check apps/web/boredflix-parity.js
+          node --check apps/web/player/player-orientation.js
+          node --check apps/web/player/playback-progress.js
+          node --check apps/webos/application/features/bingeapi-player.js
+          if grep -RniE 'cinesrc|videasy|streamimdb|yapgrid' apps/web; then exit 1; fi

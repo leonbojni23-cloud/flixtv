@@ -1,6 +1,6 @@
 (function(){
 "use strict";
-var tv=window.TV,view=document.getElementById("player-view"),frame=document.getElementById("cinesrc-frame"),loading=document.getElementById("player-loading"),back=document.getElementById("player-back");
+var tv=window.TV,view=document.getElementById("player-view"),frame=document.getElementById("bingeapi-frame"),loading=document.getElementById("player-loading"),back=document.getElementById("player-back");
 if(!tv||!view||!frame){console.error("[FLIXTV] BingeAPI player mount is missing.");return}
 var origin="https://bingeapi.st",currentItem=null,currentUrl="",loadTimer=0,focusTimer=0,lastTime=0,lastDuration=0,inertSnapshot=[];
 function validId(value){var id=String(value==null?"":value);return /^[0-9]+$/.test(id)&&Number(id)>0?id:""}
@@ -10,7 +10,7 @@ function buildUrl(item,request){
  if(!id)throw new Error("Mungon TMDB ID për këtë titull.");
  var params=new URLSearchParams();
  params.set("autoplay","1");params.set("theme","dark");params.set("color","e50936");params.set("bg","08090d");
- params.set("sub_lang","eng");params.set("sub_os","1");params.set("autonext","1");params.set("right_click","0");
+ params.set("sub_lang","alb");params.set("sub_os","1");params.set("autonext","1");params.set("right_click","0");
  if(type==="tv"||type==="series"){
   var season=Number(request.season!==undefined?request.season:item.season),episode=Number(request.episode!==undefined?request.episode:item.episode);
   if(!Number.isInteger(season)||season<1||!Number.isInteger(episode)||episode<1)throw new Error("Zgjidh sezonin dhe episodin përpara riprodhimit.");
