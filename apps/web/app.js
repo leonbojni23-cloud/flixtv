@@ -583,7 +583,7 @@ async function updateAmbientScene(imageUrl,paletteUrl,request){
  if(!palette&&imageUrl&&imageUrl!==paletteUrl){try{palette=await readAmbientPalette(imageUrl)}catch(_){}}
  if(request!==showHero.requestId)return;
  const colors=palette||ambientFallbackPalette();
- // The legacy 2D page-smoke canvas is hidden by the active WebGL design; skip its CPU animation.
+ // Keep the artwork-matched ambient layer lightweight: one blurred image plus CSS gradients.
  const nextLayer=ambientLayer===0?1:0;
  const next=$("app-ambient-scene-"+(nextLayer===0?"a":"b"));
  const current=$("app-ambient-scene-"+(ambientLayer===0?"a":"b"));
