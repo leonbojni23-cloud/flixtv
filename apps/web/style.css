@@ -7133,3 +7133,12 @@ body.flxtv-series-detail .series-season-heading .series-seen-all svg{
   white-space:nowrap!important;
  }
 }
+
+
+/* Unified monochrome genre icons across FLIXTV */
+#hero #hero-genre .hero-genre-icon{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;flex:0 0 18px;color:rgba(255,255,255,.94);opacity:.92}
+#hero #hero-genre .hero-genre-icon svg,.movie-detail-genres .genre-icon-svg{display:block;width:18px;height:18px;flex:0 0 18px}
+body.flxtv-movie-detail .movie-detail-genres,body.flxtv-series-detail .movie-detail-genres{display:flex!important;align-items:center!important;gap:13px!important;flex-wrap:wrap!important;color:rgba(255,255,255,.94)!important;font-size:13px!important;font-weight:550!important;text-shadow:0 2px 8px #000!important;margin:0 0 20px!important}
+.movie-detail-genres .movie-genre-item{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;color:rgba(255,255,255,.94)}
+.movie-detail-genres .genre-icon-svg{width:17px;height:17px;flex-basis:17px;opacity:.9}
+@media(max-width:680px){body.flxtv-movie-detail .movie-detail-genres,body.flxtv-series-detail .movie-detail-genres{gap:9px!important;font-size:11px!important}.movie-detail-genres .genre-icon-svg{width:16px;height:16px;flex-basis:16px}}
