@@ -7076,3 +7076,26 @@ body.flxtv-series-detail .series-seen-all svg{
  body.flxtv-series-detail .series-season-trigger{font-size:17px!important}
  body.flxtv-series-detail .series-seen-all{width:38px!important;height:38px!important}
 }
+
+
+/* Force the series watched control to remain a true circle */
+body.flxtv-series-detail .series-season-heading .series-seen-all{
+ width:38px!important;
+ min-width:38px!important;
+ max-width:38px!important;
+ height:38px!important;
+ min-height:38px!important;
+ max-height:38px!important;
+ flex:0 0 38px!important;
+ aspect-ratio:1/1!important;
+ box-sizing:border-box!important;
+ padding:0!important;
+ border-radius:50%!important;
+ display:grid!important;
+ place-items:center!important;
+}
+body.flxtv-series-detail .series-season-heading .series-seen-all svg{
+ width:18px!important;
+ height:18px!important;
+ display:block!important;
+}
