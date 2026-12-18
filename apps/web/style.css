@@ -2809,6 +2809,11 @@ input:focus-visible{
 #hero .hero-meta-item[hidden]{display:none!important}
 #hero .hero-meta-item .bi{font-size:1.05em;line-height:1}
 #hero #hero-rating-item .bi{color:#f6d56b}
+#hero #hero-genre{display:inline-flex;align-items:center;gap:7px;min-width:0;max-width:100%;overflow:hidden;white-space:nowrap}
+#hero #hero-genre .hero-genre-entry{display:inline-flex;align-items:center;gap:5px;min-width:0;flex:0 1 auto;white-space:nowrap}
+#hero #hero-genre .hero-genre-entry .bi{font-size:.94em;line-height:1;flex:0 0 auto;opacity:.94}
+#hero #hero-genre .hero-genre-label{display:inline-block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hero #hero-genre .hero-genre-separator{flex:0 0 auto;opacity:.55;font-weight:500}
 #hero .hero-actions{display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:12px!important;margin:24px 0 0!important}
 #hero .hero-play{
   display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:10px!important;
@@ -3568,8 +3573,9 @@ html,body{max-width:100%;overflow-x:clip}
   #hero #hero-rating-item,#hero #hero-year-item{flex:0 0 auto!important;white-space:nowrap!important}
   #hero #hero-genre-item{flex:1 1 125px!important;overflow:hidden!important}
   #hero #hero-genre-item b{
-    display:block!important;min-width:0!important;overflow:hidden!important;
-    text-overflow:ellipsis!important;white-space:nowrap!important;
+    display:flex!important;align-items:center!important;gap:7px!important;
+    min-width:0!important;max-width:100%!important;overflow:hidden!important;
+    text-overflow:unset!important;white-space:nowrap!important;
   }
   /* Keep all four controls in one predictable row on narrow iPhones. */
   #hero .hero-actions{
