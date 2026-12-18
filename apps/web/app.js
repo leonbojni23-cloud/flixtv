@@ -453,236 +453,43 @@ function toggleHeroSaved(item){
   notice("Nuk u ruajt në këtë pajisje.");
  }
 }
-const heroGenreIconClass={
- 28:"action",12:"adventures",16:"animation",35:"comedy",80:"crime",99:"documentary",
- 18:"drama",10751:"family",14:"fantasy",36:"historical",27:"horror",10402:"musical",
- 9648:"spyglass",10749:"romance",878:"sci-fi",53:"thriller",10752:"battle",37:"western",
- 10770:"movie-projector",10759:"adventures",10762:"family",10763:"newspaper",
- 10764:"video-play",10765:"sci-fi",10766:"romance",10767:"microphone",10768:"battle"
+const genreIconPaths={
+ 28:'<path d="m14.5 6.5 3-3 3 3-3 3"/><path d="m5 19 8.5-8.5"/><path d="m7 7 10 10"/><path d="m5 5 14 14"/>',
+ 12:'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
+ 16:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m10 9 5 3-5 3z"/>',
+ 35:'<path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z"/><path d="M9 10h.01M15 10h.01M8 15c2.5 2 5.5 2 8 0"/>',
+ 80:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ 99:'<path d="M4 5h16v14H4z"/><path d="M8 9h8M8 12h5M8 15h7"/>',
+ 18:'<path d="M3 20h18M6 17V7l6-4 6 4v10"/><path d="M9 10h6M9 13h6"/>',
+ 10751:'<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+ 14:'<path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/><path d="m19 14 1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/>',
+ 36:'<path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M9 21v-7h6v7M9 9h.01M15 9h.01"/>',
+ 27:'<path d="M12 3c-4 4-6 7-6 11a6 6 0 0 0 12 0c0-4-2-7-6-11z"/><path d="M9 14h.01M15 14h.01M9 17c2 1 4 1 6 0"/>',
+ 10402:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+ 9648:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M11 8v3l2 2"/>',
+ 10749:'<path d="M20.8 8.6c0 5.4-8.8 11-8.8 11s-8.8-5.6-8.8-11A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.8 2.6z"/>',
+ 878:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7m10 10 2.1 2.1m0-14.2L17 7M7 17l-2.1 2.1"/>',
+ 53:'<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/>',
+ 10752:'<path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/><path d="m8 12 2.5 2.5L16 9"/>',
+ 37:'<path d="M3 20h18M5 20l2-9h10l2 9"/><path d="M9 11V7a3 3 0 0 1 6 0v4M8 5h8"/>',
+ 10770:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/>',
+ 10759:'<path d="m14.5 6.5 3-3 3 3-3 3"/><path d="m5 19 8.5-8.5"/><circle cx="12" cy="12" r="9"/>',
+ 10762:'<path d="M12 3 14 9l6 3-6 3-2 6-2-6-6-3 6-3z"/>',
+ 10763:'<path d="M4 4h16v16H4z"/><path d="M7 8h10M7 12h10M7 16h6"/>',
+ 10764:'<circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>',
+ 10765:'<circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="5" transform="rotate(-30 12 12)"/>',
+ 10766:'<path d="M3 8h18M5 8v11h14V8M8 5h8M9 12h6"/>',
+ 10767:'<path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/>',
+ 10768:'<path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/><path d="M8 12h8"/>'
 };
-function renderHeroGenres(item){
- const target=$("hero-genre");
- if(!target)return false;
- const rawIds=Array.isArray(item.genre_ids)?item.genre_ids:(Array.isArray(item.genres)?item.genres.map(g=>g.id):[]);
- const ids=[];
- rawIds.forEach(value=>{
-  const id=Number(value);
-  if(Number.isFinite(id)&&genreSq[id]&&heroGenreIconClass[id]&&!ids.includes(id)&&ids.length<2)ids.push(id);
- });
- const fragment=document.createDocumentFragment();
- ids.forEach((id,index)=>{
-  if(index){
-   const separator=document.createElement("span");
-   separator.className="hero-genre-separator";
-   separator.textContent="·";
-   separator.setAttribute("aria-hidden","true");
-   fragment.appendChild(separator);
-  }
-  const entry=document.createElement("span");
-  entry.className="hero-genre-entry";
-  entry.setAttribute("data-genre-id",String(id));
-  const icon=document.createElement("img");
-  icon.className="hero-genre-icon";
-  icon.src="https://img.icons8.com/ios7/48/"+heroGenreIconClass[id]+".png";
-  icon.alt="";
-  icon.width=18;
-  icon.height=18;
-  icon.loading="eager";
-  icon.decoding="async";
-  icon.referrerPolicy="no-referrer";
-  icon.setAttribute("aria-hidden","true");
-  icon.onerror=()=>icon.remove();
-  const label=document.createElement("span");
-  label.className="hero-genre-label";
-  label.textContent=genreSq[id];
-  entry.appendChild(icon);
-  entry.appendChild(label);
-  fragment.appendChild(entry);
- });
- while(target.firstChild)target.removeChild(target.firstChild);
- target.appendChild(fragment);
- return ids.length>0;
+function genreIconMarkup(id){
+ const paths=genreIconPaths[Number(id)]||genreIconPaths[28];
+ return '<svg class="genre-icon-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths+'</svg>';
 }
-function heroFocusPosition(item){
- const supplied=item.hero_focus||item.backdrop_position;
- if(typeof supplied==="string"&&supplied.trim())return supplied;
- return kind(item)==="tv"?"center 28%":"center 32%";
+function genreMarkup(genres){
+ return (genres||[]).slice(0,4).map(g=>'<span class="movie-genre-item" data-genre-id="'+Number(g.id)+'">'+genreIconMarkup(g.id)+'<span>'+escapeHtml(g.name)+'</span></span>').join('');
 }
-async function resolveHeroLogo(item){
- const media=kind(item),key=media+":"+item.id;
- if(!heroLogoCache.has(key)){
-  const request=tmdb("/"+media+"/"+item.id+"/images?include_image_language=en,null")
-   .then(data=>{
-    const logos=Array.isArray(data.logos)?data.logos.filter(x=>x&&x.file_path):[];
-    logos.sort((a,b)=>{
-     const score=x=>(x.iso_639_1==="en"?3:x.iso_639_1===null?2:0)+(Number(x.width)||0)/100000;
-     return score(b)-score(a);
-    });
-    return logos[0]?.file_path||"";
-   }).catch(()=> "");
-  heroLogoCache.set(key,request);
- }
- return heroLogoCache.get(key);
-}
-async function applyHeroLogo(item,request){
- const image=$("hero-title-logo"),fallback=$("hero-title");
- if(!image||!fallback)return;
- // Keep the title area blank while artwork is being resolved. Never flash the
- // plain-text fallback before the actual logo has had a chance to load.
- image.hidden=true;
- fallback.hidden=true;
- try{
-  // Do not leave the hero title blank if TMDB's artwork endpoint stalls.
-  const path=await Promise.race([
-   resolveHeroLogo(item),
-   new Promise(resolve=>setTimeout(()=>resolve(""),1400))
-  ]);
-  if(request!==showHero.requestId)return;
-  if(!path){image.removeAttribute("src");fallback.hidden=false;return}
-  const source=IMG+"w500"+path;
-  const preload=new Image();
-  preload.decoding="async";
-  preload.onload=()=>{
-   if(request!==showHero.requestId)return;
-   image.onload=null;
-   image.onerror=null;
-   image.alt=title(item);
-   image.src=source;
-   image.hidden=false;
-  };
-  preload.onerror=()=>{
-   if(request!==showHero.requestId)return;
-   image.removeAttribute("src");
-   fallback.hidden=false;
-  };
-  preload.src=source;
- }catch(_){
-  if(request===showHero.requestId){image.hidden=true;fallback.hidden=false}
- }
-}
-
-/* Extract two dominant artwork colors once per hero cover using a tiny sampling canvas. */
-function ambientClamp(value,min,max){return Math.max(min,Math.min(max,value))}
-function ambientRgbToHsl(r,g,b){
- r/=255;g/=255;b/=255;
- const max=Math.max(r,g,b),min=Math.min(r,g,b),delta=max-min;
- let h=0,s=0,l=(max+min)/2;
- if(delta){
-  s=delta/(1-Math.abs(2*l-1));
-  if(max===r)h=((g-b)/delta)%6;
-  else if(max===g)h=(b-r)/delta+2;
-  else h=(r-g)/delta+4;
-  h=(h*60+360)%360;
- }
- return {h,s:s*100,l:l*100};
-}
-function ambientHslToRgb(h,s,l){
- h=((h%360)+360)%360;s=ambientClamp(s,0,100)/100;l=ambientClamp(l,0,100)/100;
- const c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs((h/60)%2-1)),m=l-c/2;
- let r=0,g=0,b=0;
- if(h<60){r=c;g=x}else if(h<120){r=x;g=c}else if(h<180){g=c;b=x}
- else if(h<240){g=x;b=c}else if(h<300){r=x;b=c}else{r=c;b=x}
- return [r,g,b].map(v=>Math.round((v+m)*255));
-}
-function ambientFallbackPalette(){
- return {c1:"210,92,68",c2:"74,112,174",c3:"148,82,156"};
-}
-function readAmbientPalette(imageUrl){
- if(!imageUrl)return Promise.resolve(null);
- if(ambientPaletteCache.has(imageUrl))return ambientPaletteCache.get(imageUrl);
- const task=new Promise(resolve=>{
-  const image=new Image();
-  image.crossOrigin="anonymous";
-  image.decoding="async";
-  image.onload=()=>{
-   try{
-    const canvas=document.createElement("canvas");
-    canvas.width=64;canvas.height=64;
-    const context=canvas.getContext("2d",{willReadFrequently:true});
-    if(!context){resolve(null);return}
-    context.drawImage(image,0,0,64,64);
-    const pixels=context.getImageData(0,0,64,64).data;
-    // Build a hue histogram from the whole cover, retaining two genuinely different artwork colors.
-    const bins=Array.from({length:36},()=>({weight:0,r:0,g:0,b:0,count:0}));
-    for(let i=0;i<pixels.length;i+=4){
-     const r=pixels[i],g=pixels[i+1],b=pixels[i+2],alpha=pixels[i+3];
-     if(alpha<170)continue;
-     const high=Math.max(r,g,b),low=Math.min(r,g,b);
-     if(high<18||low>248)continue;
-     const saturation=high===0?0:(high-low)/high;
-     const hsl=ambientRgbToHsl(r,g,b);
-     // Keep muted film colors in the mix, but prioritize visible chromatic areas over black bars/highlights.
-     if(saturation<.075)continue;
-     let hue=hsl.h;
-     const luminance=hsl.l/100;
-     const chromaWeight=.24+saturation*.76;
-     const midtoneWeight=.58+.42*(1-Math.min(1,Math.abs(luminance-.50)/.50));
-     const weight=chromaWeight*midtoneWeight;
-     const bin=bins[Math.min(35,Math.floor(hue/10))];
-     bin.weight+=weight;bin.r+=r*weight;bin.g+=g*weight;bin.b+=b*weight;bin.count++;
-    }
-    const ranked=bins.filter(bin=>bin.weight>0).sort((a,b)=>b.weight-a.weight);
-    if(!ranked.length){resolve(null);return}
-    const colorFromBin=bin=>({
-     rgb:[bin.r/bin.weight,bin.g/bin.weight,bin.b/bin.weight],
-     hsl:ambientRgbToHsl(bin.r/bin.weight,bin.g/bin.weight,bin.b/bin.weight),
-     weight:bin.weight
-    });
-    const first=colorFromBin(ranked[0]);
-    const hueDistance=(a,b)=>{const d=Math.abs(a-b)%360;return Math.min(d,360-d)};
-    // Prefer the strongest second hue that is visually distinct from the primary.
-    const secondBin=ranked.find(bin=>hueDistance(colorFromBin(bin).hsl.h,first.hsl.h)>=24)||
-      ranked.find(bin=>bin!==ranked[0])||ranked[0];
-    const second=colorFromBin(secondBin);
-    const makeCinematic=color=>{
-     const saturation=ambientClamp(color.hsl.s*.92,54,88);
-     const light=ambientClamp(color.hsl.l,42,62);
-     return ambientHslToRgb(color.hsl.h,saturation,light).join(",");
-    };
-    const c1=makeCinematic(first);
-    const c2=makeCinematic(second);
-    // Keep the two strongest distinct hues from the actual cover; the third field is a restrained blend.
-    resolve({c1,c2,c3:c2,dominantHue:first.hsl.h,secondaryHue:second.hsl.h});   }catch(_){resolve(null)}
-  };
-  image.onerror=()=>resolve(null);
-  image.src=imageUrl;
- });
- ambientPaletteCache.set(imageUrl,task);
- if(ambientPaletteCache.size>28)ambientPaletteCache.delete(ambientPaletteCache.keys().next().value);
- return task;
-}
-async function updateAmbientScene(imageUrl,paletteUrl,request,artPosition){
- // Prepare the matching artwork first. The image has already been loaded by Hero,
- // so the fixed wallpaper can start blending without waiting for color extraction.
- const nextLayer=ambientLayer===0?1:0;
- const next=$("app-ambient-scene-"+(nextLayer===0?"a":"b"));
- const current=$("app-ambient-scene-"+(ambientLayer===0?"a":"b"));
- if(!next||!current)return;
- const art=next.querySelector(".ambient-scene-art");
- if(art){
-  art.style.backgroundImage=imageUrl?'url("'+imageUrl+'")':'linear-gradient(135deg,#303b27,#171b11)';
-  next.style.setProperty("--ambient-art-position",artPosition||"center 32%");
-  art.style.backgroundSize="cover";
- }
- let palette=null;
- // The same-origin TMDB proxy is the reliable CORS-safe source for pixel sampling.
- if(paletteUrl){try{palette=await readAmbientPalette(paletteUrl)}catch(_){}}
- if(!palette&&imageUrl&&imageUrl!==paletteUrl){try{palette=await readAmbientPalette(imageUrl)}catch(_){}}
- if(request!==showHero.requestId)return;
- const colors=palette||ambientFallbackPalette();
- next.style.setProperty("--ambient-c1",colors.c1);
- next.style.setProperty("--ambient-c2",colors.c2);
- next.style.setProperty("--ambient-c3",colors.c3);
- requestAnimationFrame(()=>{
-  if(request!==showHero.requestId)return;
-  next.classList.add("active");
-  current.classList.remove("active");
-  ambientLayer=nextLayer;
- });
-}
-
-
-function updateHeroDots(){
+ function updateHeroDots(){
  const container=$("hero-dots");
  if(!container)return;
  container.querySelectorAll(".hero-dot").forEach((dot,index)=>{
@@ -1022,7 +829,9 @@ window.addEventListener("message",event=>{
   if(!frame||event.source!==frame.contentWindow||event.origin!=="https://bingeapi.st")return;
   const payload=event.data;
   if(!payload||payload.source!=="bingeapi_player"||!payload.event)return;
-  if(["pause","seek","fullscreen","exitfullscreen","volume","volumechange","mute","unmute"].includes(payload.event))showPlayerControls();
+  if(payload.event==="pause")showPlayerControls(true);
+  else if(payload.event==="play"){playerControlsPinned=false;showPlayerControls();}
+  else if(["seek","fullscreen","exitfullscreen","volume","volumechange","mute","unmute"].includes(payload.event))showPlayerControls();
   const info=payload.info;
   const dispatch=(type,data={})=>window.dispatchEvent(new CustomEvent("flxtv:playback-event",{detail:{type,data}}));
   switch(payload.event){
@@ -1064,8 +873,8 @@ window.addEventListener("message",event=>{
       break;
     }
     case "buffering":
-      if(info===true)setPlayerStatus("Po ngarkohet videoja…");
-      else clearPlayerStatus();
+      // Keep buffering feedback inside the player; never cover the video with a FLIXTV toast.
+      clearPlayerStatus();
       break;
     case "serverchange":
       $("player-modal").dataset.bingeapiServer=String(info||"").slice(0,80);
@@ -1540,7 +1349,7 @@ function movieTitlePageMarkup(d){
    '<div class="movie-detail-shade"></div>'+
    '<div class="movie-detail-copy">'+
     '<div class="movie-detail-logo-wrap" id="movie-detail-logo">'+logoFallback+'</div>'+
-    '<div class="movie-detail-genres">'+genres.map(g=>'<span>'+escapeHtml(g.name)+'</span>').join('<i>·</i>')+'</div>'+
+    '<div class="movie-detail-genres">'+genreMarkup(genres)+'</div>'+
     '<div class="movie-detail-actions">'+
      '<button class="movie-detail-play" id="title-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.8v14.4L19 12z" fill="currentColor"/></svg><span>Play</span></button>'+
      '<button class="movie-detail-round" id="movie-detail-save" aria-label="Add to My List"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>'+
@@ -1587,7 +1396,7 @@ function seriesTitlePageMarkup(d,playMode=false){
    '<div class="movie-detail-shade"></div>'+
    '<div class="movie-detail-copy">'+
     '<div class="movie-detail-logo-wrap" id="series-detail-logo">'+logoFallback+'</div>'+
-    '<div class="movie-detail-genres">'+genres.map(g=>'<span>'+escapeHtml(g.name)+'</span>').join('<i>·</i>')+'</div>'+
+    '<div class="movie-detail-genres">'+genreMarkup(genres)+'</div>'+
     '<div class="movie-detail-actions">'+
      '<button class="movie-detail-play" id="title-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.8v14.4L19 12z" fill="currentColor"/></svg><span>'+escapeHtml(resumeLabel)+'</span></button>'+
      '<button class="movie-detail-round" id="series-detail-save" aria-label="Add to My List"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>'+
@@ -2179,6 +1988,7 @@ function ageLabel(cert){const c=String(cert||"").trim().toUpperCase();const map=
 async function contentRating(item){try{const k=kind(item),d=await tmdb("/"+k+"/"+item.id+(k==="tv"?"/content_ratings":"/release_dates"));if(k==="tv"){const rows=(d.results||[]).filter(x=>x.iso_3166_1==="US"||x.iso_3166_1==="AL");return (rows.find(x=>x.iso_3166_1==="AL")||rows.find(x=>x.iso_3166_1==="US")||rows[0]||{}).rating||""}const rows=(d.results||[]).filter(x=>x.iso_3166_1==="US"||x.iso_3166_1==="AL");const country=rows.find(x=>x.iso_3166_1==="AL")||rows.find(x=>x.iso_3166_1==="US")||rows[0];return country&&country.release_dates&&((country.release_dates.find(x=>x.certification)||{}).certification)||""}catch(_){return""}}
 
 let currentPlayback=null;
+let playerControlsPinned=false;
 let pendingBingeResumeTime=0;
 let bingeResumeApplied=false;
 let playbackReturnToTitlePage=false;
@@ -2207,6 +2017,8 @@ async function openResolvedPlayback(item,season,episode,button=null,resumeTime=0
   $("details-modal").classList.remove("open");
   playbackReturnToTitlePage=!$("title-page").hidden;
   currentPlayback={item,season:mediaType==="tv"?Number(season||1):null,episode:mediaType==="tv"?Number(episode||1):null};
+  const headerTitle=$("player-header-title");
+  if(headerTitle)headerTitle.textContent=title(item)+(mediaType==="tv"?" · S"+String(Math.max(1,Number(season)||1)).padStart(2,"0")+"E"+String(Math.max(1,Number(episode)||1)).padStart(2,"0"):"");
   latestPlaybackTime=0;latestPlaybackDuration=0;lastProgressWrite=0;
   pendingBingeResumeTime=Math.max(0,Number(resumeTime)||0);bingeResumeApplied=pendingBingeResumeTime<=0;
   
@@ -2226,7 +2038,7 @@ async function openResolvedPlayback(item,season,episode,button=null,resumeTime=0
   document.documentElement.classList.add("flxtv-player-active");
   document.body.classList.add("flxtv-player-active");
   clearInterval(heroTimer);heroTimer=null;
-  $("player-modal").dataset.playerState="loading";setPlayerStatus("Po lidhet me BingeAPI…");
+  $("player-modal").dataset.playerState="loading";clearPlayerStatus();
   // Do not request fullscreen while opening the iframe: browsers require a user gesture.
   // BingeAPI must enter fullscreen from its own in-player control.
   syncPlayerOrientation();startPlaybackProgressTracking();
@@ -2236,6 +2048,7 @@ async function openResolvedPlayback(item,season,episode,button=null,resumeTime=0
     url.pathname+="/"+Math.max(1,Number(season)||1)+"/"+Math.max(1,Number(episode)||1);
   }
   url.searchParams.set("theme","dark");
+  url.searchParams.set("title","0");
   url.searchParams.set("sub_lang","alb");
   url.searchParams.set("sub_os","1");
   url.searchParams.set("autoplay","1");
@@ -2265,13 +2078,17 @@ function play(item,season,episode){
 }
 function hidePlayerControls(){
  clearTimeout(controlsTimer);
+ playerControlsPinned=false;
  const modal=$("player-modal");if(modal)modal.classList.remove("controls-visible");
 }
-function showPlayerControls(){
+function showPlayerControls(hold=false){
  const modal=$("player-modal");if(!modal||!modal.classList.contains("open"))return;
  modal.classList.add("controls-visible");
  clearTimeout(controlsTimer);
- controlsTimer=setTimeout(()=>modal.classList.remove("controls-visible"),2600);
+ if(hold){playerControlsPinned=true;return}
+ if(playerControlsPinned)return;
+ // BingeAPI does not expose a controls-visibility event. Keep FLIXTV Back visible slightly longer than the provider activity window.
+ controlsTimer=setTimeout(()=>{if(!playerControlsPinned)modal.classList.remove("controls-visible")},3600);
 }
 function returnToPlaybackTitlePage(){
   const playback=currentPlayback;
@@ -2337,8 +2154,8 @@ $("play-title").onclick=()=>play(selected);$("play-episode").onclick=()=>play(se
 const playerModalForActivity=$("player-modal"),bingeFrameForActivity=$("bingeapi-frame");
 if(playerModalForActivity&&!playerModalForActivity.dataset.activityBound){
  const playerActivity=()=>showPlayerControls();
- ["pointerdown","pointermove","touchstart","mousemove","keydown"].forEach(type=>playerModalForActivity.addEventListener(type,playerActivity,type==="touchstart"?{passive:true}:false));
- if(bingeFrameForActivity)["pointerenter","pointerdown","touchstart","mousemove"].forEach(type=>bingeFrameForActivity.addEventListener(type,playerActivity,type==="touchstart"?{passive:true}:false));
+ ["pointerdown","pointerup","pointermove","touchstart","touchend","click","mousemove","keydown"].forEach(type=>playerModalForActivity.addEventListener(type,playerActivity,type==="touchstart"||type==="touchend"?{passive:true,capture:true}:true));
+ if(bingeFrameForActivity)["pointerenter","mouseenter","pointerdown","touchstart","mousemove"].forEach(type=>bingeFrameForActivity.addEventListener(type,playerActivity,type==="touchstart"?{passive:true}:false));
  playerModalForActivity.dataset.activityBound="true";
 }
 document.querySelectorAll("[data-close]").forEach(e=>e.onclick=()=>modal(e.dataset.close+"-modal",false));
