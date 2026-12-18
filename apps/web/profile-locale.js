@@ -55,7 +55,7 @@ const sq={
  "Returning Series":"Në transmetim","Ended":"Përfunduar","Canceled":"Anuluar","In Production":"Në prodhim","Planned":"Planifikuar",
  "Released":"Publikuar","Post Production":"Pas prodhimit","Rumored":"Përfolur","TV":"TV",
  "Movie details":"Detajet e filmit","Series details":"Detajet e serialit","No subtitles loaded":"Nuk ka titra të ngarkuar",
- "Loading subtitles…":"Po ngarkohen titrat…","No subtitles found":"Nuk u gjetën titra","Subtitles":"Titra",
+ "Loading subtitles…":"Po ngarkohen titrat…","No subtitles found":"Nuk u gjetën titra","Subtitles":"Titra"
 };
 const en={
  "Kryefaqja":"Home","Filma":"Movies","Seriale":"Shows","Sport":"Sports","Lista ime":"My List",
@@ -120,8 +120,8 @@ const en={
  "Ky titull nuk ka fotografi horizontale për Hero.":"This title has no landscape artwork for the hero.",
  "Fotografia e Hero nuk u ngarkua. Po ruaj titullin aktual për të shmangur mospërputhjen.":"Hero artwork failed to load. Keeping the current title to avoid a mismatch.",
  "Po përgatitet përshkrimi…":"Preparing description…","Përparimi i shikimit":"Watch progress",
- "Përfundo redaktimin":"Finish editing","CineSRC raportoi një gabim gjatë riprodhimit.":"CineSRC reported a playback error.",
- "Nuk mund të lidhemi me CineSRC.":"Unable to connect to CineSRC.",
+ "Përfundo redaktimin":"Finish editing","BingeAPI raportoi një gabim gjatë riprodhimit.":"BingeAPI reported a playback error.",
+ "Nuk mund të lidhemi me BingeAPI.":"Unable to connect to BingeAPI.",
  "Nuk u ruajtën profilet në këtë pajisje.":"Profiles could not be saved on this device.",
  "Duhet të mbetet të paktën një profil.":"At least one profile must remain.",
  "Shkruaj emrin e ri për":"Enter a new name for",". Për ta fshirë, shkruaj DELETE.":". To delete, type DELETE.",
@@ -130,25 +130,22 @@ const en={
  "Aktivizo zërin":"Enable sound","Çaktivizo zërin":"Mute",
  "Nuk u përditësua lista e episodeve: ":"Episode list could not be updated: ",
  "Më pak":"Less","Më shumë":"More","Shfaq përshkrimin e plotë":"Show full description",
- "Po kërkohet M3U8…":"Searching for M3U8…","Resolver-i në Vercel nuk arriti të gjejë M3U8.":"The Vercel resolver could not find an M3U8 stream.",
- "Resolver-i nuk ktheu adresën M3U8.":"The resolver returned no M3U8 URL.",
- "Kërkesa për M3U8 dështoi.":"M3U8 request failed.","Kthehu në FLIXTV":"Back to FLIXTV",
+ 
+ 
+ "Kthehu në FLIXTV":"Back to FLIXTV",
  "Për të gjitha moshat":"All ages","Për fëmijë":"Kids","Për fëmijë mbi 7 vjeç":"Kids 7+",
  "Nën mbikëqyrjen e prindërve":"Parental guidance",
- "Videoja është gati. Shtyp PLAY në kontrollet e videos.":"Video is ready. Press PLAY in the video controls.",
- "Videoja nuk mundi të niste. Kontrollo burimin ose rrjetin.":"Video could not start. Check the source or network.",
- "Elementi video mungon në FLIXTV.":"The video element is missing in FLIXTV.",
- "Kërkesa HLS dështoi. Mund të jetë problem rrjeti, CORS ose burimi.":"HLS request failed. This may be a network, CORS or source issue.",
- "HLS dështoi:":"HLS failed:","Po hapet M3U8 direkt në player…":"Opening M3U8 directly in the player…",
- "Kjo pajisje nuk mbështet HLS përmes HLS.js ose videos HTML5.":"This device does not support HLS through HLS.js or HTML5 video.",
- "CineSRC iframe mungon në player-in FLIXTV.":"CineSRC iframe is missing from the FLIXTV player.",
- "Skedari i titrave është shumë i madh (maksimumi 5 MB).":"Subtitle file is too large (5 MB maximum).",
- "Nuk u gjetën titra të vlefshëm. Përdor formatin SRT ose VTT.":"No valid subtitles found. Use SRT or VTT.",
- "Titra aktivë ·":"Subtitles active ·","Po kërkohen titrat shqip…":"Searching for Albanian subtitles…",
- "OpenSubtitles nuk u përgjigj.":"OpenSubtitles did not respond.",
- "Nuk u gjetën titra shqip për këtë titull.":"No Albanian subtitles were found for this title.",
- "Shkarkimi i titrave dështoi.":"Subtitle download failed.",
- "Skedari i titrave nuk përmban SRT/VTT të lexueshëm.":"Subtitle file contains no readable SRT/VTT.",
+ 
+ 
+ 
+ 
+ 
+ 
+ "BingeAPI iframe mungon në player-in FLIXTV.":"BingeAPI iframe is missing from the FLIXTV player.",
+ 
+ 
+ 
+ 
  "Po ngarkohen më shumë filma...":"Loading more movies...","Vazhdon në:":"Continues in:",
  "orë e":"hr and","orë":"hr",
  "Nuk ka evente në këtë kategori për momentin.":"No events in this category right now.",
@@ -168,7 +165,7 @@ const en={
  "Shto te Lista ime":"Add to My List","Shiko trajlerin":"Watch trailer","Zgjidh sezonin":"Choose season","Sezoni":"Season","episode":"episodes",
  "Në transmetim":"Returning Series","Përfunduar":"Ended","Anuluar":"Canceled","Në prodhim":"In Production","Planifikuar":"Planned",
  "Publikuar":"Released","Pas prodhimit":"Post Production","Përfolur":"Rumored","Detajet e filmit":"Movie details","Detajet e serialit":"Series details",
- "Nuk ka titra të ngarkuar":"No subtitles loaded","Po ngarkohen titrat…":"Loading subtitles…","Nuk u gjetën titra":"No subtitles found","Titra":"Subtitles",
+ "Nuk ka titra të ngarkuar":"No subtitles loaded","Po ngarkohen titrat…":"Loading subtitles…","Nuk u gjetën titra":"No subtitles found","Titra":"Subtitles"
 };
 const textSources=new WeakMap(),textLast=new WeakMap(),attributeSources=new WeakMap(),attributeLast=new WeakMap();
 let language="sq",scheduled=false;

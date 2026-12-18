@@ -150,7 +150,7 @@ function snapshot() {
       domReadyMs: Math.round(nav.domContentLoadedEventEnd),
       loadMs: Math.round(nav.loadEventEnd), transferBytes: nav.transferSize || 0
     } : null,
-    player: { exists: !!player, open: !!(player && player.classList.contains("open")), iframe: !!document.getElementById("cinesrc-frame"), video: !!document.getElementById("resolved-video") },
+    player: { exists: !!player, open: !!(player && player.classList.contains("open")), iframe: !!document.getElementById("bingeapi-frame"), provider: "BingeAPI" },
     counts: { events: events.length, requests: requestCount, failedRequests: failedRequests, longTasks: longTasks }
   };
 }

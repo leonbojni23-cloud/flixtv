@@ -1,6 +1,5 @@
 (() => {
 "use strict";
-const RESOLVER_API="https://flixtv-api.vercel.app";
 let flixLoadingTimer=0,flixLoadingProgress=0,flixLoadingInterval=0;
 function startFlixLoading(){
  let bar=document.getElementById("flix-top-loading");
@@ -68,7 +67,7 @@ const API=location.hostname.endsWith("github.io")?"https://flixtv-snowy.vercel.a
 /* FLIXTV anti-popup and anti-ad protections.
    These controls protect the parent app. Cross-origin iframe content has separate browser security boundaries. */
 (()=>{
- const allowedFrameHosts=["cinesrc.st","player.videasy.ws","videasy.ws","bingeapi.st"];
+ const allowedFrameHosts=["bingeapi.st"];
  const isAllowedPlayerUrl=url=>{
   try{const host=new URL(url,location.href).hostname.toLowerCase();return allowedFrameHosts.some(allowed=>host===allowed||host.endsWith("."+allowed))}
   catch(_){return false}
@@ -124,7 +123,7 @@ const API=location.hostname.endsWith("github.io")?"https://flixtv-snowy.vercel.a
  const removeInjectedAdElements=root=>{
   if(!root||!root.querySelectorAll)return;
   root.querySelectorAll('script[src],iframe[src],a[target="_blank"],[id*="ad-" i],[class*="advert" i],[class*="popup" i],[class*="popunder" i]').forEach(node=>{
-   if(node===document.querySelector("#cinesrc-frame"))return;
+   if(node===document.querySelector("#bingeapi-frame"))return;
    const src=node.getAttribute("src")||node.href||"";
    if(node.tagName==="SCRIPT"||isAdUrl(src)||/advert|popunder|ad-container|ad-overlay/i.test((node.id||"")+" "+(node.className||""))){
     if(node.tagName!=="SCRIPT"||isAdUrl(src)){node.remove();console.warn("[FLIXTV] Ad element removed:",src)}
@@ -1048,16 +1047,16 @@ function renderContinueWatching(){
   button.setAttribute("aria-pressed",String(continueEditMode));
  });
 }
-/* Event-driven progress bridge. CineSRC emits playback events; no polling loop is needed. */
+/* Event-driven playback progress bridge; no polling loop is needed. */
 /* BingeAPI postMessage bridge. The iframe remains isolated; only documented playback events are forwarded. */
 window.addEventListener("message",event=>{
-  const frame=$("cinesrc-frame");
+  const frame=$("bingeapi-frame");
   if(!frame||event.source!==frame.contentWindow||event.origin!=="https://bingeapi.st")return;
   const payload=event.data;
   if(!payload||payload.source!=="bingeapi_player"||!payload.event)return;
   if(["pause","seek","fullscreen","exitfullscreen","volume","volumechange","mute","unmute"].includes(payload.event))showPlayerControls();
   const info=payload.info;
-  const dispatch=(type,data={})=>window.dispatchEvent(new CustomEvent("flxtv:cinesrc-event",{detail:{type,data}}));
+  const dispatch=(type,data={})=>window.dispatchEvent(new CustomEvent("flxtv:playback-event",{detail:{type,data}}));
   switch(payload.event){
     case "fullscreen":
       break;
@@ -1118,33 +1117,22 @@ function startPlaybackProgressTracking(){
       const time=Number(data?.currentTime),duration=Number(data?.duration);
       if(Number.isFinite(time)&&time>=0)latestPlaybackTime=time;
       if(Number.isFinite(duration)&&duration>0)latestPlaybackDuration=duration;
-      renderExternalSubtitle(latestPlaybackTime);savePlaybackProgress(!!force);
+      savePlaybackProgress(!!force);
     },
     onFlush(){savePlaybackProgress(true)},
     onEnded(){if(latestPlaybackDuration>0)latestPlaybackTime=latestPlaybackDuration;savePlaybackProgress(true)},
     onMetadata(data){const duration=Number(data?.duration);if(Number.isFinite(duration)&&duration>0)latestPlaybackDuration=duration}
   });
 }
-window.addEventListener("flxtv:cinesrc-event",event=>{
+window.addEventListener("flxtv:playback-event",event=>{
   const {type,data={}}=event.detail||{};if(!currentPlayback)return;
   if(type==="ready"){$("player-modal").dataset.playerState="ready";setPlayerStatus("")}
   else if(type==="play"){$("player-modal").dataset.playerState="playing";clearPlayerStatus()}
   else if(type==="pause")$("player-modal").dataset.playerState="paused";
   else if(type==="loadedmetadata"){const d=Number(data.duration);if(Number.isFinite(d)&&d>0)latestPlaybackDuration=d}
-  else if(type==="error"){$("player-modal").dataset.playerState="error";setPlayerStatus(window.FlixPlayerErrors?.message(data)||"CineSRC raportoi një gabim gjatë riprodhimit.",true)}
-  else if(type==="sourceused"){
-    const sourceId=String(data.sourceId||"").trim().slice(0,128);
-    if(sourceId){try{localStorage.setItem("flxtv:cinesrc:lastserver",sourceId)}catch(_){}}
-    $("player-modal").dataset.cinesrcSource=sourceId;
-  }else if(type==="skipintro"){
-    const time=Number(data.time);if(Number.isFinite(time)&&time>=0){latestPlaybackTime=time;savePlaybackProgress(true)}
-  }else if(type==="close"){returnToPlaybackTitlePage()}
+  else if(type==="error"){$("player-modal").dataset.playerState="error";setPlayerStatus(String(data.message||data.error||"BingeAPI raportoi një gabim gjatë riprodhimit."),true)}
+  else if(type==="close"){returnToPlaybackTitlePage()}
 });
-window.addEventListener("flxtv:player-error",event=>{
-  if(!currentPlayback)return;$("player-modal").dataset.playerState="error";
-  setPlayerStatus(event.detail?.message||"Nuk mund të lidhemi me CineSRC.",true);
-});
-
 
  const WATCH_PROFILES_KEY="flxtv:profiles:v1",ACTIVE_PROFILE_KEY="flxtv:active-profile:v1";
  const DEFAULT_PROFILES=[
@@ -1566,58 +1554,6 @@ function navigateToTitle(item){
  // page, scroll position and active tab are saved for the detail Back button.
  openTitlePage(item,location.pathname!==pageUrl(item),false);
 }
-let titleYoutubePlayer=null;
-function setTitleYoutubeButton(playing){
- const button=document.querySelector(".yt-play-toggle");if(!button)return;
- button.innerHTML=playing
-  ?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>'
-  :'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
- button.setAttribute("aria-label",playing?"Pusho videon":"Luaj videon");
- button.setAttribute("aria-pressed",String(!playing));
-}
-function setTitleYoutubeMuteButton(muted){
- const button=document.querySelector(".yt-mute-toggle");if(!button)return;
- button.innerHTML=muted
-  ?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="m16 9 5 6m0-6-5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
-  :'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 9a5 5 0 0 1 0 6m2.5-8.5a8.5 8.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
- button.setAttribute("aria-label",muted?"Aktivizo zërin":"Çaktivizo zërin");
- button.setAttribute("aria-pressed",String(!muted));
-}
-function initTitleYoutubeControls(){
- const host=$("yt-title-trailer"),playButton=document.querySelector(".yt-play-toggle"),muteButton=document.querySelector(".yt-mute-toggle");
- if(!host||!playButton||!muteButton)return;
- let player=null,playing=true,muted=true;
- const updatePlay=()=>setTitleYoutubeButton(playing);
- const updateMute=()=>setTitleYoutubeMuteButton(muted);
- const getPlayer=async()=>{
-  if(player)return player;
-  if(typeof host.getYTPlayer!=="function")throw new Error("Lite YouTube API nuk u ngarkua");
-  player=await host.getYTPlayer();
-  if(!player)throw new Error("YouTube player nuk u krijua");
-  titleYoutubePlayer=player;
-  try{player.mute()}catch(_){}
-  muted=true;updateMute();
-  return player;
- };
- playButton.onclick=async event=>{
-  event.preventDefault();event.stopPropagation();
-  try{const p=await getPlayer();if(playing){p.pauseVideo();playing=false}else{p.playVideo();playing=true}updatePlay()}
-  catch(error){console.warn("Lite YouTube playback command failed",error)}
- };
- muteButton.onclick=async event=>{
-  event.preventDefault();event.stopPropagation();
-  try{const p=await getPlayer();if(muted){p.unMute();muted=false;if(p.getPlayerState()!==1)p.playVideo()}else{p.mute();muted=true}updateMute()}
-  catch(error){console.warn("Lite YouTube audio command failed",error)}
- };
- updatePlay();updateMute();
- const activate=()=>{
-  host.click();
-  getPlayer().then(p=>{try{p.mute();muted=true;updateMute();p.playVideo();playing=true;updatePlay()}catch(_){} })
-   .catch(error=>console.warn("Lite YouTube initialization failed",error));
- };
- if(customElements.get("lite-youtube"))activate();
- else customElements.whenDefined("lite-youtube").then(activate);
-}
 function movieTitlePageMarkup(d){
  const genres=(d.genres||[]).slice(0,4);
  const director=(d.credits?.crew||[]).find(person=>person.job==="Director");
@@ -1905,22 +1841,6 @@ async function hydrateTitlePage(item,push=false,playMode=false){
  try{
   const k=kind(item),d=await prefetchTitle(item);
   const titleVideosPromise=loadTitleVideos(item,d).catch(error=>{console.warn("Trailer lookup failed",error);return d});
-  const imdbId=d.external_ids?.imdb_id;
-  if(imdbId){
-   fetch("/api/imdb-videos.js?id="+encodeURIComponent(imdbId)).then(response=>response.ok?response.json():null).then(imdbData=>{
-    if(imdbData&&Array.isArray(imdbData.videos)&&titlePageItem&&Number(titlePageItem.id)===Number(item.id)){
-     d.imdbVideos=imdbData;
-     const video=imdbData.videos.find(v=>(v.type||"").toLowerCase()==="trailer"&&Array.isArray(v.playback)&&v.playback.some(p=>p.url&&["MP4","M3U8"].includes(String(p.format||"").toUpperCase())));
-     const source=video?.playback?.find(p=>String(p.format||"").toUpperCase()==="MP4"&&p.url)||video?.playback?.find(p=>String(p.format||"").toUpperCase()==="M3U8"&&p.url);
-     const cover=$("title-page")?.querySelector(".title-page-cover");
-     if(source&&cover&&titlePageItem&&Number(titlePageItem.id)===Number(item.id)){
-      const preview=document.createElement("video");preview.className="title-page-imdb-video";preview.autoplay=true;preview.muted=true;preview.playsInline=true;preview.loop=true;preview.preload="metadata";
-      if(typeof video.thumbnail==="string")preview.poster=video.thumbnail;
-      const sourceNode=document.createElement("source");sourceNode.src=source.url;sourceNode.type=String(source.format).toUpperCase()==="M3U8"?"application/vnd.apple.mpegurl":"video/mp4";preview.append(sourceNode);cover.replaceChildren(preview);
-     }
-    }
-   }).catch(()=>{});
-  }
   d.overviewSq=String(d.overview||"");
   getAlbanianOverview(d,k).then(translated=>{
    if(!translated||!titlePageItem||Number(titlePageItem.id)!==Number(item.id))return;
@@ -1947,7 +1867,6 @@ async function hydrateTitlePage(item,push=false,playMode=false){
   syncMovieDetailHeader(isMovieDetail||isSeriesDetail,isSeriesDetail?"shows":"movies");
   if(isMovieDetail)hydrateMovieDetailExtras(titlePageItem,d,titleVideosPromise).catch(error=>console.warn("Movie detail extras failed",error));
   if(isSeriesDetail)hydrateSeriesDetailExtras(titlePageItem,d,titleVideosPromise).catch(error=>console.warn("Series detail extras failed",error));
-  initTitleYoutubeControls();
   document.body.classList.remove("no-scroll");
   if(k==="tv")loadTitleEpisodes();
   const canResume=savedIsResumable&&(k==="movie"||(Number(savedForTitle.season)===titlePageSeason&&Number(savedForTitle.episode)===titlePageEpisode));
@@ -2053,179 +1972,8 @@ async function loadTitleEpisodes(){
   })();
  }catch(e){if(isCurrent())notice("Episodet nuk u ngarkuan: "+e.message)}
 }
-function enterCineSrcFullscreen(){
- const modal=$("player-modal");
- // Use an in-page CSS fullscreen on iOS Safari. Native video fullscreen can
- // detach the iframe player UI and hide CineSRC-rendered subtitles.
- modal.classList.add("open","css-fullscreen");
- document.body.classList.add("no-scroll");
-}
-function stopTitlePagePreview(){
- const nativePreview=document.querySelector(".title-page-imdb-video");
- if(nativePreview){try{nativePreview.pause();nativePreview.currentTime=0}catch(_){}}
- const youtubeHost=$("yt-title-trailer");
- const stopYoutube=player=>{
-  if(!player)return;
-  try{player.pauseVideo();player.stopVideo()}catch(_){}
- };
- if(titleYoutubePlayer)stopYoutube(titleYoutubePlayer);
- else if(youtubeHost&&typeof youtubeHost.getYTPlayer==="function"){
-  youtubeHost.getYTPlayer().then(stopYoutube).catch(()=>{});
- }
-}
-let cinesrcResolveRequestId=0,lastCineSrcResolveError="";
-const CINESRC_M3U8_CACHE_TTL_MS=4*60*60*1000;
-function cinesrcM3U8CacheKey(item,season,episode){
-  const mediaType=kind(item);
-  const parts=["flixtv","cinesrc","m3u8","v1",mediaType,String(item.id)];
-  if(mediaType==="tv")parts.push(String(Number(season||1)),String(Number(episode||1)));
-  return parts.join(":");
-}
-function readCineSrcM3U8Cache(item,season,episode){
-  try{
-    const key=cinesrcM3U8CacheKey(item,season,episode);
-    const cached=JSON.parse(localStorage.getItem(key)||"null");
-    if(!cached||typeof cached.masterUrl!=="string"||
-       !Number.isFinite(Number(cached.expiresAt))||
-       Date.now()>=Number(cached.expiresAt)){
-      localStorage.removeItem(key);
-      return null;
-    }
-    const url=new URL(cached.masterUrl);
-    const allowed=url.hostname==="cinesrc.st"||url.hostname.endsWith(".cinesrc.st")||
-      url.hostname==="bright67.online"||url.hostname.endsWith(".bright67.online");
-    if(url.protocol!=="https:"||!allowed){
-      localStorage.removeItem(key);
-      return null;
-    }
-    return {
-      success:true,
-      source:"cinesrc",
-      format:"hls",
-      masterUrl:url.href,
-      playlistType:cached.playlistType||"unknown",
-      qualities:Array.isArray(cached.qualities)?cached.qualities:[],
-      cached:true,
-      expiresAt:Number(cached.expiresAt)
-    };
-  }catch(_){return null}
-}
-function saveCineSrcM3U8Cache(item,season,episode,resolved){
-  try{
-    if(!resolved||!resolved.masterUrl)return;
-    const key=cinesrcM3U8CacheKey(item,season,episode);
-    const now=Date.now();
-    localStorage.setItem(key,JSON.stringify({
-      masterUrl:resolved.masterUrl,
-      playlistType:resolved.playlistType||"unknown",
-      qualities:Array.isArray(resolved.qualities)?resolved.qualities:[],
-      createdAt:now,
-      expiresAt:now+CINESRC_M3U8_CACHE_TTL_MS
-    }));
-  }catch(error){
-    console.warn("[FLIXTV] Could not persist M3U8 cache in this browser:",error);
-  }
-}
-
-function showCineSrcResolutionStatus(payload,errorMessage=""){
-  const actions=$("title-page-actions");
-  if(!actions)return;
-  let status=$("cinesrc-resolver-status");
-  if(!status){
-    status=document.createElement("div");
-    status.id="cinesrc-resolver-status";
-    status.style.cssText="margin-top:12px;color:#b8c6d8;font-size:13px;line-height:1.5;max-width:640px;overflow-wrap:anywhere";
-    actions.after(status);
-  }
-  if(errorMessage){status.textContent=errorMessage;return}
-  const labels=(payload?.qualities||[]).map(item=>item.label||((item.height||"")+"p")).filter(Boolean);
-  status.textContent="Burimi M3U8 u gjet"+(labels.length?" · "+labels.join(" · "):" · HLS");
-}
-async function requestCineSrcM3U8(item,season,episode,button=null,forceRefresh=false){
-  if(!item||!item.id)return null;
-  const requestId=++cinesrcResolveRequestId;
-
-  // Reuse the exact generated playlist URL for four hours. The key includes
-  // movie ID, or series ID + season + episode, so a different title/episode
-  // cannot accidentally inherit another stream URL.
-  const cached=forceRefresh?null:readCineSrcM3U8Cache(item,season,episode);
-  if(forceRefresh)console.warn("[FLIXTV] Forcing a fresh CineSRC resolver request after a failed HLS resource.");
-  if(cached){
-    lastCineSrcResolveError="";
-    window.__FLIXTV_LAST_RESOLVED_STREAM__=cached;
-    showCineSrcResolutionStatus(cached);
-    console.info("[FLIXTV] Reusing cached CineSRC M3U8",{
-      title:title(item),
-      type:kind(item),
-      expiresAt:new Date(cached.expiresAt).toISOString()
-    });
-    return cached;
-  }
-
-  const label=button?.querySelector("span");
-  const previousLabel=label?.textContent;
-  if(button){button.disabled=true;button.setAttribute("aria-busy","true")}
-  if(label)label.textContent="Po kërkohet M3U8…";
-  try{
-    const params=new URLSearchParams({id:String(item.id),type:kind(item)});
-    // Use a unique cache key when retrying a broken cached stream URL.
-    if(forceRefresh)params.set("_fresh",String(Date.now()));
-    if(kind(item)==="tv"){
-      params.set("season",String(Number(season||1)));
-      params.set("episode",String(Number(episode||1)));
-    }
-    const response=await fetch(RESOLVER_API+"/api/stream?"+params.toString(),{
-      method:"GET",
-      headers:{Accept:"application/json"}
-    });
-    const result=await response.json().catch(()=>null);
-    if(!response.ok||!result||!result.success){
-      throw new Error(result?.error||"Resolver-i në Vercel nuk arriti të gjejë M3U8.");
-    }
-    if(!result.masterUrl)throw new Error("Resolver-i nuk ktheu adresën M3U8.");
-    lastCineSrcResolveError="";
-    const resolved={
-      ...result,
-      masterUrl:result.masterUrl,
-      apiBase:RESOLVER_API,
-      requestedAt:new Date().toISOString(),
-      cached:false,
-      expiresAt:Date.now()+CINESRC_M3U8_CACHE_TTL_MS
-    };
-    if(requestId!==cinesrcResolveRequestId)return resolved;
-    saveCineSrcM3U8Cache(item,season,episode,resolved);
-    window.__FLIXTV_LAST_RESOLVED_STREAM__=resolved;
-    showCineSrcResolutionStatus(resolved);
-    const qualities=(resolved.qualities||[]).map(item=>item.label||((item.height||"")+"p")).filter(Boolean);
-    notice("M3U8 u gjenerua dhe u ruajt për 4 orë"+(qualities.length?": "+qualities.join(" / "):"."));
-    console.info("[FLIXTV] CineSRC resolver completed and cached",{
-      title:title(item),
-      type:kind(item),
-      playlistType:resolved.playlistType||"unknown",
-      qualities:qualities.length?qualities:["HLS"],
-      masterUrlAvailable:!!resolved.masterUrl,
-      cacheExpiresAt:new Date(resolved.expiresAt).toISOString()
-    });
-    return resolved;
-  }catch(error){
-    if(requestId===cinesrcResolveRequestId){
-      lastCineSrcResolveError=error.message||"Kërkesa për M3U8 dështoi.";
-      showCineSrcResolutionStatus(null,lastCineSrcResolveError);
-      notice(lastCineSrcResolveError);
-      console.error("[FLIXTV] CineSRC resolver failed:",error);
-    }
-    return null;
-  }finally{
-    if(button){
-      button.disabled=false;
-      button.removeAttribute("aria-busy");
-      if(label&&previousLabel)label.textContent=previousLabel;
-    }
-  }
-}
 function startTitlePlayback(season,episode){
   if(!titlePageItem)return;
-  stopTitlePagePreview();
   const saved=getSavedProgress(titlePageItem);
   const sameEpisode=kind(titlePageItem)!=="tv"||
     (Number(saved?.season||0)===Number(season||1)&&Number(saved?.episode||0)===Number(episode||1));
@@ -2468,13 +2216,6 @@ let pendingBingeResumeTime=0;
 let bingeResumeApplied=false;
 let playbackReturnToTitlePage=false;
 let playbackOpenId=0;
-let activeHlsPlayer=null;
-let activeSubtitleTrack=null;
-let activeSubtitleTrackUrl=null;
-let activeSubtitleLabel="";
-let activeSubtitleLanguage="sq";
-let hlsLibraryPromise=null;
-
 function setPlayerStatus(message,error=false){
   const status=$("player-loading-status");
   if(!status)return;
@@ -2483,237 +2224,15 @@ function setPlayerStatus(message,error=false){
   status.classList.toggle("error",!!error);
 }
 function clearPlayerStatus(){setPlayerStatus("")}
-function setPlayerQualityOptions(levels){
-  const select=$("player-quality-select");
-  if(!select)return;
-  select.replaceChildren();
-  const automatic=document.createElement("option");
-  automatic.value="-1";automatic.textContent="Auto";
-  select.append(automatic);
-  (levels||[]).forEach((level,index)=>{
-    const option=document.createElement("option");
-    option.value=String(index);
-    option.textContent=(level.height?String(level.height)+"p":("Cilësia "+(index+1)));
-    select.append(option);
-  });
-  select.hidden=!(levels&&levels.length>1);
-  select.value="-1";
-  select.onchange=()=>{
-    if(activeHlsPlayer)activeHlsPlayer.currentLevel=Number(select.value);
-  };
-}
-function ensureHlsLibrary(){
-  if(window.Hls)return Promise.resolve(window.Hls);
-  if(hlsLibraryPromise)return hlsLibraryPromise;
-  hlsLibraryPromise=new Promise((resolve,reject)=>{
-    let script=document.querySelector('script[data-flxtv-hls]');
-    const onLoad=()=>window.Hls?resolve(window.Hls):reject(new Error("HLS.js nuk u inicializua."));
-    const onError=()=>reject(new Error("HLS.js nuk u shkarkua nga CDN."));
-    if(script){
-      script.addEventListener("load",onLoad,{once:true});
-      script.addEventListener("error",onError,{once:true});
-      if(window.Hls)resolve(window.Hls);
-      return;
-    }
-    script=document.createElement("script");
-    script.src="https://cdn.jsdelivr.net/npm/hls.js@1.7.4/dist/hls.min.js";
-    script.async=true;
-    script.crossOrigin="anonymous";
-    script.dataset.flxtvHls="true";
-    script.onload=onLoad;
-    script.onerror=onError;
-    document.head.append(script);
-  }).catch(error=>{
-    hlsLibraryPromise=null;
-    throw error;
-  });
-  return hlsLibraryPromise;
-}
-function stopResolvedVideo(options={}){
-  const streamFrame=$("cinesrc-frame");
-  // During a new playback, replace the iframe URL directly. Navigating it to
-  // about:blank first creates an unnecessary extra document load.
-  if(streamFrame&&!options.preserveCineSrcFrame){
-    streamFrame.onload=null;streamFrame.onerror=null;
-    if(streamFrame.getAttribute("src")!=="about:blank")streamFrame.src="about:blank";
-    streamFrame.hidden=true;
-  }
-  const video=$("resolved-video");
-  if(activeHlsPlayer){
-    try{activeHlsPlayer.destroy()}catch(_){}
-    activeHlsPlayer=null;
-  }
-  if(video){
-    try{
-      video.ontimeupdate=null;
-      video.onpause=null;
-      video.onended=null;
-      video.onerror=null;
-      video.pause();
-      video.querySelectorAll("track[data-flxtv-subtitle]").forEach(track=>track.remove());
-      video.removeAttribute("src");
-      video.load();
-    }catch(_){}
-    video.hidden=true;
-  }
-  activeSubtitleTrack=null;
-  if(activeSubtitleTrackUrl){
-    try{URL.revokeObjectURL(activeSubtitleTrackUrl)}catch(_){}
-    activeSubtitleTrackUrl=null;
-  }
-  setPlayerQualityOptions([]);
-}
-function playVideoElement(video,resumeTime=0){
-  const resume=Number(resumeTime)||0;
-  const start=()=>{
-    if(resume>0&&Number.isFinite(video.duration)&&video.duration>resume+2){
-      try{video.currentTime=resume}catch(_){}
-    }
-    const playback=video.play();
-    if(playback&&typeof playback.catch==="function"){
-      playback.catch(error=>{
-        if(error?.name==="NotAllowedError"){
-          setPlayerStatus("Videoja është gati. Shtyp PLAY në kontrollet e videos.");
-        }else{
-          setPlayerStatus("Videoja nuk mundi të niste. Kontrollo burimin ose rrjetin.",true);
-        }
-      });
-    }
-  };
-  if(video.readyState>=1)start();
-  else video.addEventListener("loadedmetadata",start,{once:true});
-}
-async function playResolvedHls(masterUrl,resumeTime=0,expectedPlaybackId=playbackOpenId,onFatalNetworkError=null){
-  const video=$("resolved-video");
-  if(!video)throw new Error("Elementi video mungon në FLIXTV.");
-  if(!/^https:\/\//i.test(String(masterUrl||"")))throw new Error("URL e videos nuk është HTTPS.");
-
-  const sourceUrl=masterUrl;
-  video.hidden=false;
-  video.controls=true;
-  video.autoplay=true;
-  video.muted=false;
-  video.playsInline=true;
-  video.preload="auto";
-  video.poster=currentPlayback?.item?.backdrop_path
-    ?IMG+"w1280"+currentPlayback.item.backdrop_path:"";
-
-  video.addEventListener("playing",clearPlayerStatus,{once:true});
-
-  let Hls=null;
-  try{
-    Hls=await ensureHlsLibrary();
-  }catch(error){
-    console.warn("[FLIXTV] HLS.js failed to load; checking native HLS fallback.",error);
-  }
-  if(expectedPlaybackId!==playbackOpenId)return false;
-
-  if(Hls&&Hls.isSupported()){
-    setPlayerStatus("Po lidhet direkt me M3U8…");
-    console.info("[FLIXTV] HLS.js source selected",{
-      route:"direct M3U8",
-      sourceHost:(()=>{try{return new URL(sourceUrl).host}catch(_){return "invalid"}})()
-    });
-    const hls=new Hls({
-      enableWorker:true,
-      lowLatencyMode:false,
-      backBufferLength:30,
-      maxBufferLength:20,
-      maxMaxBufferLength:30,
-      capLevelToPlayerSize:true,
-      startLevel:-1,
-      startFragPrefetch:true,
-      manifestLoadingMaxRetry:1,
-      levelLoadingMaxRetry:1,
-      fragLoadingMaxRetry:1,
-      manifestLoadingRetryDelay:500,
-      levelLoadingRetryDelay:500,
-      fragLoadingRetryDelay:500
-    });
-    activeHlsPlayer=hls;
-
-    hls.on(Hls.Events.MANIFEST_PARSED,(_event,data)=>{
-      if(activeHlsPlayer!==hls||expectedPlaybackId!==playbackOpenId)return;
-      setPlayerQualityOptions(data.levels||hls.levels);
-      playVideoElement(video,resumeTime);
-    });
-
-    hls.on(Hls.Events.ERROR,(_event,data)=>{
-      if(activeHlsPlayer!==hls||!data||expectedPlaybackId!==playbackOpenId)return;
-      const diagnosticUrl=String(data.url||data.context?.url||data.frag?.url||data.frag?.relurl||data.part?.url||data.networkDetails?.responseURL||"");
-      console.warn("[FLIXTV] HLS request diagnostic",{
-        type:data.type,
-        details:data.details,
-        fatal:!!data.fatal,
-        url:diagnosticUrl,
-        status:data.response?.code||data.networkDetails?.status||0,
-        reason:data.reason||"",
-        fragment:data.frag?{relurl:data.frag.relurl||"",baseurl:data.frag.baseurl||"",level:data.frag.level,sn:data.frag.sn}:null,
-        response:data.response?{code:data.response.code,text:data.response.text||""}:null
-      });
-      if(!data.fatal)return;
-
-      if(data.type===Hls.ErrorTypes.NETWORK_ERROR){
-        const status=Number(data.response?.code||data.networkDetails?.status||0);
-        const failedUrl=String(data.url||data.context?.url||data.frag?.url||data.frag?.relurl||data.part?.url||data.networkDetails?.responseURL||"");
-        const diagnostic={
-          status,
-          url:failedUrl,
-          details:String(data.details||"networkError"),
-          reason:String(data.reason||"")
-        };
-        if(typeof onFatalNetworkError==="function"){
-          onFatalNetworkError(diagnostic);
-          return;
-        }
-
-        const detail=status===404
-          ?"CDN kthen HTTP 404: segmenti nuk u gjet."
-          :status===403
-            ?"CDN kthen HTTP 403: burimi nuk u lejua."
-            :"Kërkesa HLS dështoi. Mund të jetë problem rrjeti, CORS ose burimi.";
-        const resource=failedUrl?(" Burimi: "+failedUrl):"";
-        setPlayerStatus(detail+" "+String(data.details||"")+resource,true);
-        return;
-      }
-      if(data.type===Hls.ErrorTypes.MEDIA_ERROR){
-        try{hls.recoverMediaError();return}catch(_){}
-      }
-      setPlayerStatus("HLS dështoi: "+String(data.details||data.type||"gabim i panjohur"),true);
-    });
-
-    hls.attachMedia(video);
-    hls.loadSource(sourceUrl);
-    return true;
-  }
-
-  if(video.canPlayType("application/vnd.apple.mpegurl")){
-    setPlayerStatus("Po hapet M3U8 direkt në player…");
-    const onNativeError=()=>{
-      if(expectedPlaybackId!==playbackOpenId)return;
-      const mediaError=video.error;
-      console.error("[FLIXTV] Native HLS playback failed",{
-        code:mediaError?.code||0,
-        message:mediaError?.message||"",
-        source:video.currentSrc||masterUrl
-      });
-      setPlayerStatus("Shfletuesi nuk mundi të lexojë manifestin ose segmentet HLS.",true);
-    };
-    video.addEventListener("error",onNativeError,{once:true});
-    video.src=masterUrl;
-    video.load();
-    playVideoElement(video,resumeTime);
-    return true;
-  }
-
-  throw new Error("Kjo pajisje nuk mbështet HLS përmes HLS.js ose videos HTML5.");
-}
-function isIOSDevice(){
-  return /iPad|iPhone|iPod/.test(navigator.userAgent)||
-    (navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-}
 function syncPlayerOrientation(){window.FlixPlayerOrientation?.sync()}
-function requestPlayerFullscreen(){window.FlixPlayerOrientation?.requestFullscreen()}
+function stopBingeApiPlayback(){
+  const frame=$("bingeapi-frame");
+  if(!frame)return;
+  frame.onload=null;
+  frame.onerror=null;
+  frame.hidden=true;
+  frame.src="about:blank";
+}
 async function openResolvedPlayback(item,season,episode,button=null,resumeTime=0){
   if(!item||!item.id)return null;
   const mediaType=kind(item)==="tv"?"tv":"movie",playbackId=++playbackOpenId;
@@ -2723,8 +2242,8 @@ async function openResolvedPlayback(item,season,episode,button=null,resumeTime=0
   currentPlayback={item,season:mediaType==="tv"?Number(season||1):null,episode:mediaType==="tv"?Number(episode||1):null};
   latestPlaybackTime=0;latestPlaybackDuration=0;lastProgressWrite=0;
   pendingBingeResumeTime=Math.max(0,Number(resumeTime)||0);bingeResumeApplied=pendingBingeResumeTime<=0;
-  stopResolvedVideo({preserveCineSrcFrame:true});clearExternalSubtitles();
-  const frame=$("cinesrc-frame");if(!frame)throw new Error("BingeAPI iframe mungon në player-in FLIXTV.");
+  
+  const frame=$("bingeapi-frame");if(!frame)throw new Error("BingeAPI iframe mungon në player-in FLIXTV.");
   frame.hidden=false;frame.setAttribute("title","BingeAPI player");
   frame.setAttribute("loading","eager");frame.setAttribute("fetchpriority","high");
   frame.setAttribute("allow","autoplay; fullscreen; picture-in-picture; encrypted-media");
@@ -2734,8 +2253,7 @@ async function openResolvedPlayback(item,season,episode,button=null,resumeTime=0
   // and player scripts can be blocked by iframe sandboxing, especially in Safari.
   frame.removeAttribute("sandbox");
   $("player-modal").classList.add("bingeapi-player");
-  $("resolved-video").hidden=true;$("player-quality-select").hidden=true;
-  const subtitleToolbar=$("subtitle-toolbar");if(subtitleToolbar)subtitleToolbar.hidden=true;
+  
   modal("player-modal",true);
   hidePlayerControls();
   document.documentElement.classList.add("flxtv-player-active");
@@ -2754,11 +2272,12 @@ async function openResolvedPlayback(item,season,episode,button=null,resumeTime=0
   url.searchParams.set("sub_lang","alb");
   url.searchParams.set("sub_os","1");
   url.searchParams.set("autoplay","1");
+  url.searchParams.set("autonext","1");
   frame.onload=()=>{
     if(playbackId!==playbackOpenId)return;
     $("player-modal").dataset.playerState="ready";
     setPlayerStatus("");
-    window.dispatchEvent(new CustomEvent("flxtv:cinesrc-event",{detail:{type:"ready",data:{provider:"bingeapi"}}}));
+    window.dispatchEvent(new CustomEvent("flxtv:playback-event",{detail:{type:"ready",data:{provider:"bingeapi"}}}));
   };
   frame.onerror=()=>{
     if(playbackId!==playbackOpenId)return;
@@ -2807,10 +2326,10 @@ function closePlayer(){
   if(!$("player-modal").classList.contains("open"))return;
   window.FlixPlaybackProgress?.flush();renderContinueWatching();
   $("player-modal").classList.remove("ios-landscape-layout");
-  playbackOpenId++;cinesrcResolveRequestId++;subtitleLookupRequest++;
-  window.FlixPlaybackProgress?.stop();window.FlixCineSRC?.close();window.FlixPlayerOrientation?.exitFullscreen();
+  playbackOpenId++;
+  window.FlixPlaybackProgress?.stop();stopBingeApiPlayback();window.FlixPlayerOrientation?.exitFullscreen();
   $("player-modal").classList.remove("css-fullscreen","bingeapi-player");hidePlayerControls();clearTimeout(introTimer);
-  stopResolvedVideo();currentPlayback=null;
+  currentPlayback=null;
   if(playbackReturnToTitlePage){$("title-page").hidden=false;$("catalog").hidden=true;$("hero").hidden=true;playbackReturnToTitlePage=false}
   $("content-intro").classList.remove("show");$("content-intro").setAttribute("aria-hidden","true");
   $("player-modal").classList.remove("attention-active","open");$("player-modal").setAttribute("aria-hidden","true");
@@ -2821,239 +2340,6 @@ function closePlayer(){
 }
 
 
-/* FLIXTV external subtitle engine.
-   Captions are rendered in the parent document and synchronized to CineSRC
-   using its documented timeupdate/seeked postMessage events. */
-let externalSubtitleCues=[],externalSubtitleOffset=0,externalSubtitleEnabled=true,lastSubtitleIndex=-1;
-function parseSubtitleTimestamp(value){
- const m=String(value||"").trim().replace(",",".").match(/(?:(\d{1,2}):)?(\d{1,2}):(\d{2})\.(\d{1,3})/);
- if(!m)return NaN;
- return (Number(m[1]||0)*3600+Number(m[2])*60+Number(m[3])+Number(("0."+String(m[4]).padEnd(3,"0"))));
-}
-function parseExternalSubtitles(raw){
- const text=String(raw||"").replace(/^\uFEFF/,"").replace(/\r/g,"");
- const blocks=text.split(/\n{2,}/),cues=[];
- for(const block of blocks){
-  const lines=block.split("\n").map(x=>x.trimEnd());
-  const timingIndex=lines.findIndex(line=>line.includes("-->"));
-  if(timingIndex<0)continue;
-  const timing=lines[timingIndex].split("-->");
-  const start=parseSubtitleTimestamp(timing[0]),end=parseSubtitleTimestamp(timing[1].trim().split(/\s+/)[0]);
-  const body=lines.slice(timingIndex+1).filter(Boolean).join("\n").replace(/<\/?(?:i|b|u|font|c|ruby|rt)[^>]*>/gi,"").replace(/<[^>]+>/g,"");
-  if(Number.isFinite(start)&&Number.isFinite(end)&&end>start&&body)cues.push({start,end,text:body});
- }
- return cues.sort((x,y)=>x.start-y.start);
-}
-function renderExternalSubtitle(time){
- const host=$("external-subtitle-overlay");
- if(activeSubtitleTrack&&!$("resolved-video")?.hidden){if(host)host.textContent="";return}
- if(!host||!externalSubtitleEnabled||!externalSubtitleCues.length){if(host)host.textContent="";return}
- const t=Math.max(0,Number(time)||0)+externalSubtitleOffset;
- let lo=0,hi=externalSubtitleCues.length-1,found=-1;
- while(lo<=hi){const mid=(lo+hi)>>1,cue=externalSubtitleCues[mid];if(t<cue.start)hi=mid-1;else if(t>=cue.end)lo=mid+1;else{found=mid;break}}
- if(found===lastSubtitleIndex)return;
- lastSubtitleIndex=found;host.textContent=found>=0?externalSubtitleCues[found].text:"";
-}
-function removeNativeSubtitleTrack(){
- if(activeSubtitleTrack){
-  try{activeSubtitleTrack.remove()}catch(_){}
-  activeSubtitleTrack=null;
- }
- if(activeSubtitleTrackUrl){
-  try{URL.revokeObjectURL(activeSubtitleTrackUrl)}catch(_){}
-  activeSubtitleTrackUrl=null;
- }
-}
-function formatVttTimestamp(seconds){
- const ms=Math.max(0,Math.round(Number(seconds||0)*1000));
- const hours=Math.floor(ms/3600000);
- const minutes=Math.floor((ms%3600000)/60000);
- const wholeSeconds=Math.floor((ms%60000)/1000);
- const milli=ms%1000;
- return String(hours).padStart(2,"0")+":"+
-  String(minutes).padStart(2,"0")+":"+
-  String(wholeSeconds).padStart(2,"0")+"."+
-  String(milli).padStart(3,"0");
-}
-function cuesToWebVtt(cues){
- const blocks=(cues||[]).map((cue,index)=>{
-  const start=Math.max(0,Number(cue.start)+externalSubtitleOffset);
-  const end=Math.max(start+0.05,Number(cue.end)+externalSubtitleOffset);
-  return (index+1)+"\n"+formatVttTimestamp(start)+" --> "+
-   formatVttTimestamp(end)+"\n"+String(cue.text||"").replace(/\r/g,"");
- });
- return "WEBVTT\n\n"+blocks.join("\n\n")+"\n";
-}
-function attachNativeSubtitleTrack(cues,label="Titra",language="sq"){
- const video=$("resolved-video");
- if(!video||!Array.isArray(cues)||!cues.length)return false;
- removeNativeSubtitleTrack();
- const blob=new Blob([cuesToWebVtt(cues)],{type:"text/vtt;charset=utf-8"});
- activeSubtitleTrackUrl=URL.createObjectURL(blob);
- const track=document.createElement("track");
- track.kind="subtitles";
- track.label=label;
- track.srclang=language||"sq";
- track.default=true;
- track.dataset.flxtvSubtitle="true";
- track.src=activeSubtitleTrackUrl;
- activeSubtitleTrack=track;
- const activate=()=>{
-  try{if(track.track)track.track.mode=externalSubtitleEnabled?"showing":"disabled"}catch(_){}
- };
- track.addEventListener("load",activate,{once:true});
- video.addEventListener("loadedmetadata",activate,{once:true});
- video.append(track);
- activate();
- return true;
-}
-function clearExternalSubtitles(){
- externalSubtitleCues=[];lastSubtitleIndex=-1;externalSubtitleOffset=0;externalSubtitleEnabled=true;
- removeNativeSubtitleTrack();
- const host=$("external-subtitle-overlay");if(host)host.textContent="";
- const status=$("subtitle-status");if(status)status.textContent="Pa titra të ngarkuar";
-}
-async function loadExternalSubtitleFile(file){
- if(!file)return;
- subtitleLookupRequest++;
- if(file.size>5*1024*1024){notice("Skedari i titrave është shumë i madh (maksimumi 5 MB).");return}
- try{
-  const raw=await file.text(),cues=parseExternalSubtitles(raw);
-  if(!cues.length)throw new Error("Nuk u gjetën titra të vlefshëm. Përdor formatin SRT ose VTT.");
-  externalSubtitleCues=cues;externalSubtitleOffset=0;lastSubtitleIndex=-1;externalSubtitleEnabled=true;
-  activeSubtitleLabel=file.name||"Titra";
-  activeSubtitleLanguage="sq";
-  if($("cinesrc-frame")?.hidden)attachNativeSubtitleTrack(cues,activeSubtitleLabel,activeSubtitleLanguage);else removeNativeSubtitleTrack();
-  $("subtitle-status").textContent="Titra aktivë · "+cues.length+" rreshta";
-  $("subtitle-toggle").textContent="CC ON";
-  renderExternalSubtitle(latestPlaybackTime);
-  notice("Titrat u ngarkuan me sukses.");
- }catch(error){notice(error.message||"Skedari i titrave nuk u lexua.")}
-}
-let subtitleLookupRequest=0,subtitleDownloadRequest=0,activeSubtitleCandidates=[],activeSubtitleLookupId=0;
-function subtitleScore(entry,item,season,episode){
- const x=entry.attributes||{},f=x.feature_details||{};
- const norm=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
- const same=(u,v)=>u!=null&&v!=null&&String(u).replace(/^tt0*/i,"")===String(v).replace(/^tt0*/i,"");
- const imdb=String(item?.external_ids?.imdb_id||item?.imdb_id||"").replace(/^tt0*/i,"");
- const tv=kind(item)==="tv",expected=norm(title(item));let s=x.moviehash_match?10000:0;
- if(tv){
-  if(same(f.parent_tmdb_id,item.id))s+=1600;if(imdb&&same(f.parent_imdb_id,imdb))s+=1800;
-  if(f.season_number!=null)s+=Number(f.season_number)===Number(season)?220:-180;
-  if(f.episode_number!=null)s+=Number(f.episode_number)===Number(episode)?260:-220;
-  const actual=norm(f.parent_title||f.title||f.movie_name);
-  if(actual&&actual===expected)s+=350;else if(actual&&(actual.includes(expected)||expected.includes(actual)))s+=180;
- }else{
-  if(same(f.tmdb_id,item.id))s+=1600;if(imdb&&same(f.imdb_id,imdb))s+=1800;
-  const actual=norm(f.title||f.movie_name);
-  if(actual&&actual===expected)s+=350;else if(actual&&(actual.includes(expected)||expected.includes(actual)))s+=180;
-  const year=String(item?.release_date||"").slice(0,4);if(year&&String(f.year||"")===year)s+=90;else if(year&&f.year)s-=100;
- }
- const release=norm(x.release||x.files?.[0]?.file_name),words=expected.split(" ").filter(w=>w.length>2);
- if(words.length&&release)s+=Math.round(70*words.filter(w=>release.includes(w)).length/words.length);
- if(x.from_trusted)s+=18;if(x.hd)s+=6;if(!x.hearing_impaired)s+=5;
- s+=Math.min(12,Math.max(0,Number(x.ratings)||0)*1.2)+Math.min(8,Math.max(0,Number(x.votes)||0)/100)+Math.min(5,Math.max(0,Number(x.download_count)||0)/10000);
- if(x.machine_translated||x.ai_translated||x.foreign_parts_only)s-=1000;return s;
-}
-function subtitleOptionLabel(entry,index){
- const x=entry.attributes||{},f=x.feature_details||{},release=String(x.release||x.files?.[0]?.file_name||f.title||f.movie_name||"Version pa emër");
- const tags=[];if(x.moviehash_match)tags.push("HASH");if(x.from_trusted)tags.push("Trusted");if(Number(x.fps)>0)tags.push(Number(x.fps).toFixed(3)+" FPS");if(x.hd)tags.push("HD");
- return (index+1)+". "+release.slice(0,54)+(tags.length?" · "+tags.join(" · "):"");
-}
-
-async function downloadSubtitleCandidate(chosen,lookupId,languageName,languageCode){
- const request=++subtitleDownloadRequest,attr=chosen?.attributes||{},file=(attr.files||[]).find(x=>Number(x.file_id)>0);
- if(!file)throw new Error("Rezultati nuk ka skedar titrash.");
- const status=$("subtitle-status");if(status)status.textContent="Po shkarkohen titrat…";
- const response=await fetch("/api/subtitles.js?action=download",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({file_id:file.file_id})});
- const payload=await response.json();if(request!==subtitleDownloadRequest||lookupId!==subtitleLookupRequest)return;
- if(!response.ok||!payload.content)throw new Error(payload.error||(languageCode==="sq"?"Shkarkimi i titrave dështoi.":"Subtitle download failed."));
- const cues=parseExternalSubtitles(payload.content);if(!cues.length)throw new Error("Skedari i titrave nuk përmban SRT/VTT të lexueshëm.");
- externalSubtitleCues=cues;externalSubtitleOffset=0;lastSubtitleIndex=-1;removeNativeSubtitleTrack();
- $("subtitle-offset-value").textContent="0.0s";$("subtitle-toggle").textContent="CC ON";
- activeSubtitleLabel="OpenSubtitles · "+languageName;activeSubtitleLanguage=attr.language||languageCode;
- if(status)status.textContent=(attr.moviehash_match?"Përputhje hash · ":"")+String(attr.release||file.file_name||"OpenSubtitles").slice(0,45)+" · "+cues.length+" rreshta";
- renderExternalSubtitle(latestPlaybackTime);
-}
-
-async function autoLoadOpenSubtitles(item,season,episode){
- const request=++subtitleLookupRequest;
- activeSubtitleCandidates=[];activeSubtitleLookupId=request;
- const choice=$("subtitle-choice");if(choice){choice.replaceChildren(new Option("Po kërkohen titrat…",""));choice.disabled=true}
- clearExternalSubtitles();
- const languageCode=activeWatchProfile?.language==="en"?"en":"sq";
- const languageName=languageCode==="sq"?"Shqip":"English";
- const status=$("subtitle-status");
- if(status)status.textContent=languageCode==="sq"?"Po kërkohen titrat shqip…":"Searching for English subtitles…";
- try{
-  const imdbId=String(item?.external_ids?.imdb_id||item?.imdb_id||"").replace(/^tt0*/i,"");
-  const params=new URLSearchParams();
-  if(kind(item)==="tv"){
-   params.set("parent_tmdb_id",String(item.id));
-   if(imdbId)params.set("parent_imdb_id",imdbId);
-   params.set("type","episode");
-  }else{
-   params.set("tmdb_id",String(item.id));
-   if(imdbId)params.set("imdb_id",imdbId);
-   params.set("type","movie");
-  }
-  params.set("languages",languageCode);
-  params.set("hearing_impaired","exclude");
-  params.set("foreign_parts_only","exclude");
-  params.set("machine_translated","exclude");
-  params.set("ai_translated","exclude");
-  params.set("per_page","50");
-  params.set("query",String(title(item)||"").trim());
-  if(kind(item)!=="tv"){const release=String(item.release_date||"").slice(0,4);if(/^\\d{4}$/.test(release))params.set("year",release)}
-  if(kind(item)==="tv"){params.set("season_number",String(season||1));params.set("episode_number",String(episode||1))}
-  const response=await fetch("/api/subtitles.js?"+params.toString(),{headers:{Accept:"application/json"}});
-  const result=await response.json();
-  if(request!==subtitleLookupRequest)return;
-  if(!response.ok)throw new Error(result.error||(languageCode==="sq"?"OpenSubtitles nuk u përgjigj.":"OpenSubtitles did not respond."));
-  const subtitles=(Array.isArray(result.data)?result.data:[]).filter(entry=>{
-   const attr=entry?.attributes||{};
-   return String(attr.language||"").toLowerCase()===languageCode&&Array.isArray(attr.files)&&attr.files.some(file=>Number(file.file_id)>0)&&!attr.foreign_parts_only&&!attr.machine_translated&&!attr.ai_translated;
-  });
-  if(!subtitles.length){
-   if(status)status.textContent=languageCode==="sq"?"Nuk u gjetën titra shqip për këtë titull.":"No English subtitles were found for this title.";
-   return;
-  }
-  activeSubtitleCandidates=subtitles.slice().sort((x,y)=>subtitleScore(y,item,season,episode)-subtitleScore(x,item,season,episode));
-  activeSubtitleLookupId=request;
-  const choice=$("subtitle-choice");
-  if(choice){choice.replaceChildren(new Option(languageCode==="sq"?"Zgjidh versionin e titrave":"Choose subtitle version",""));activeSubtitleCandidates.forEach((entry,index)=>choice.add(new Option(subtitleOptionLabel(entry,index),String(index))));choice.disabled=false;choice.value="0";}
-  await downloadSubtitleCandidate(activeSubtitleCandidates[0],request,languageName,languageCode);
- }catch(error){
-  if(request!==subtitleLookupRequest)return;
-  console.warn("[FLIXTV] Automatic subtitle lookup failed:",error);
-  if(status)status.textContent=error.message||"Automatic subtitles could not be loaded";
- }
-}
-function updateSubtitleOffset(delta){
- externalSubtitleOffset=Math.max(-30,Math.min(30,externalSubtitleOffset+delta));
- $("subtitle-offset-value").textContent=(externalSubtitleOffset>0?"+":"")+externalSubtitleOffset.toFixed(1)+"s";
- if(activeSubtitleTrack)attachNativeSubtitleTrack(externalSubtitleCues,activeSubtitleLabel,activeSubtitleLanguage);
- lastSubtitleIndex=-1;renderExternalSubtitle(latestPlaybackTime);
-}
-
-const subtitleFileInput=$("subtitle-file-input");
-if(subtitleFileInput)subtitleFileInput.addEventListener("change",event=>{loadExternalSubtitleFile(event.target.files&&event.target.files[0]);event.target.value="";});
-const subtitleChoice=$("subtitle-choice");
-if(subtitleChoice)subtitleChoice.addEventListener("change",()=>{const i=Number(subtitleChoice.value);if(Number.isInteger(i)&&activeSubtitleCandidates[i])downloadSubtitleCandidate(activeSubtitleCandidates[i],activeSubtitleLookupId,activeWatchProfile?.language==="en"?"English":"Shqip",activeWatchProfile?.language==="en"?"en":"sq").catch(e=>notice(e.message));});
-const subtitleLoadButton=$("subtitle-load-button");
-if(subtitleLoadButton)subtitleLoadButton.addEventListener("click",()=>subtitleFileInput&&subtitleFileInput.click());
-const subtitleToggle=$("subtitle-toggle");
-if(subtitleToggle)subtitleToggle.addEventListener("click",()=>{
- externalSubtitleEnabled=!externalSubtitleEnabled;
- subtitleToggle.textContent=externalSubtitleEnabled?"CC ON":"CC OFF";
- if(activeSubtitleTrack&&activeSubtitleTrack.track){
-  try{activeSubtitleTrack.track.mode=externalSubtitleEnabled?"showing":"disabled"}catch(_){}
- }
- lastSubtitleIndex=-1;renderExternalSubtitle(latestPlaybackTime);
-});
-const subtitleMinus=$("subtitle-offset-minus"),subtitlePlus=$("subtitle-offset-plus");
-if(subtitleMinus)subtitleMinus.addEventListener("click",()=>updateSubtitleOffset(-0.5));
-if(subtitlePlus)subtitlePlus.addEventListener("click",()=>updateSubtitleOffset(0.5));
 window.addEventListener("pagehide",()=>savePlaybackProgress(true));
 window.addEventListener("beforeunload",()=>savePlaybackProgress(true));
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")savePlaybackProgress(true)});
@@ -3081,7 +2367,7 @@ if(isDirectPlaybackRoute){
  runBrandIntro();
 }
 $("play-title").onclick=()=>play(selected);$("play-episode").onclick=()=>play(selected,$("season-select").value,$("episode-select").value);const playerCloseButton=$("player-close");if(playerCloseButton)playerCloseButton.onclick=closePlayer;
-const playerModalForActivity=$("player-modal"),bingeFrameForActivity=$("cinesrc-frame");
+const playerModalForActivity=$("player-modal"),bingeFrameForActivity=$("bingeapi-frame");
 if(playerModalForActivity&&!playerModalForActivity.dataset.activityBound){
  const playerActivity=()=>showPlayerControls();
  ["pointerdown","pointermove","touchstart","mousemove","keydown"].forEach(type=>playerModalForActivity.addEventListener(type,playerActivity,type==="touchstart"?{passive:true}:false));
