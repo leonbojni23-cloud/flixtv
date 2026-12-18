@@ -768,7 +768,9 @@ window.addEventListener("message",event=>{
   if(!frame||event.source!==frame.contentWindow||event.origin!=="https://bingeapi.st")return;
   const payload=event.data;
   if(!payload||payload.source!=="bingeapi_player"||!payload.event)return;
-  if(["pause","seek","fullscreen","exitfullscreen","volume","volumechange","mute","unmute"].includes(payload.event))showPlayerControls();
+  if(payload.event==="pause")showPlayerControls(true);
+  else if(payload.event==="play"){playerControlsPinned=false;showPlayerControls();}
+  else if(["seek","fullscreen","exitfullscreen","volume","volumechange","mute","unmute"].includes(payload.event))showPlayerControls();
   const info=payload.info;
   const dispatch=(type,data={})=>window.dispatchEvent(new CustomEvent("flxtv:playback-event",{detail:{type,data}}));
   switch(payload.event){
@@ -810,8 +812,8 @@ window.addEventListener("message",event=>{
       break;
     }
     case "buffering":
-      if(info===true)setPlayerStatus("Po ngarkohet videoja…");
-      else clearPlayerStatus();
+      // Keep buffering feedback inside the player; never cover the video with a FLIXTV toast.
+      clearPlayerStatus();
       break;
     case "serverchange":
       $("player-modal").dataset.bingeapiServer=String(info||"").slice(0,80);
@@ -1925,6 +1927,7 @@ function ageLabel(cert){const c=String(cert||"").trim().toUpperCase();const map=
 async function contentRating(item){try{const k=kind(item),d=await tmdb("/"+k+"/"+item.id+(k==="tv"?"/content_ratings":"/release_dates"));if(k==="tv"){const rows=(d.results||[]).filter(x=>x.iso_3166_1==="US"||x.iso_3166_1==="AL");return (rows.find(x=>x.iso_3166_1==="AL")||rows.find(x=>x.iso_3166_1==="US")||rows[0]||{}).rating||""}const rows=(d.results||[]).filter(x=>x.iso_3166_1==="US"||x.iso_3166_1==="AL");const country=rows.find(x=>x.iso_3166_1==="AL")||rows.find(x=>x.iso_3166_1==="US")||rows[0];return country&&country.release_dates&&((country.release_dates.find(x=>x.certification)||{}).certification)||""}catch(_){return""}}
 
 let currentPlayback=null;
+let playerControlsPinned=false;
 let pendingBingeResumeTime=0;
 let bingeResumeApplied=false;
 let playbackReturnToTitlePage=false;
@@ -1953,6 +1956,8 @@ async function openResolvedPlayback(item,season,episode,button=null,resumeTime=0
   $("details-modal").classList.remove("open");
   playbackReturnToTitlePage=!$("title-page").hidden;
   currentPlayback={item,season:mediaType==="tv"?Number(season||1):null,episode:mediaType==="tv"?Number(episode||1):null};
+  const headerTitle=$("player-header-title");
+  if(headerTitle)headerTitle.textContent=title(item)+(mediaType==="tv"?" · S"+String(Math.max(1,Number(season)||1)).padStart(2,"0")+"E"+String(Math.max(1,Number(episode)||1)).padStart(2,"0"):"");
   latestPlaybackTime=0;latestPlaybackDuration=0;lastProgressWrite=0;
   pendingBingeResumeTime=Math.max(0,Number(resumeTime)||0);bingeResumeApplied=pendingBingeResumeTime<=0;
   
@@ -1972,7 +1977,7 @@ async function openResolvedPlayback(item,season,episode,button=null,resumeTime=0
   document.documentElement.classList.add("flxtv-player-active");
   document.body.classList.add("flxtv-player-active");
   clearInterval(heroTimer);heroTimer=null;
-  $("player-modal").dataset.playerState="loading";setPlayerStatus("Po lidhet me BingeAPI…");
+  $("player-modal").dataset.playerState="loading";clearPlayerStatus();
   // Do not request fullscreen while opening the iframe: browsers require a user gesture.
   // BingeAPI must enter fullscreen from its own in-player control.
   syncPlayerOrientation();startPlaybackProgressTracking();
@@ -1982,6 +1987,7 @@ async function openResolvedPlayback(item,season,episode,button=null,resumeTime=0
     url.pathname+="/"+Math.max(1,Number(season)||1)+"/"+Math.max(1,Number(episode)||1);
   }
   url.searchParams.set("theme","dark");
+  url.searchParams.set("title","0");
   url.searchParams.set("sub_lang","alb");
   url.searchParams.set("sub_os","1");
   url.searchParams.set("autoplay","1");
@@ -2011,13 +2017,17 @@ function play(item,season,episode){
 }
 function hidePlayerControls(){
  clearTimeout(controlsTimer);
+ playerControlsPinned=false;
  const modal=$("player-modal");if(modal)modal.classList.remove("controls-visible");
 }
-function showPlayerControls(){
+function showPlayerControls(hold=false){
  const modal=$("player-modal");if(!modal||!modal.classList.contains("open"))return;
  modal.classList.add("controls-visible");
  clearTimeout(controlsTimer);
- controlsTimer=setTimeout(()=>modal.classList.remove("controls-visible"),2600);
+ if(hold){playerControlsPinned=true;return}
+ if(playerControlsPinned)return;
+ // BingeAPI does not expose a controls-visibility event. Keep FLIXTV Back visible slightly longer than the provider activity window.
+ controlsTimer=setTimeout(()=>{if(!playerControlsPinned)modal.classList.remove("controls-visible")},3600);
 }
 function returnToPlaybackTitlePage(){
   const playback=currentPlayback;
@@ -2083,8 +2093,8 @@ $("play-title").onclick=()=>play(selected);$("play-episode").onclick=()=>play(se
 const playerModalForActivity=$("player-modal"),bingeFrameForActivity=$("bingeapi-frame");
 if(playerModalForActivity&&!playerModalForActivity.dataset.activityBound){
  const playerActivity=()=>showPlayerControls();
- ["pointerdown","pointermove","touchstart","mousemove","keydown"].forEach(type=>playerModalForActivity.addEventListener(type,playerActivity,type==="touchstart"?{passive:true}:false));
- if(bingeFrameForActivity)["pointerenter","pointerdown","touchstart","mousemove"].forEach(type=>bingeFrameForActivity.addEventListener(type,playerActivity,type==="touchstart"?{passive:true}:false));
+ ["pointerdown","pointerup","pointermove","touchstart","touchend","click","mousemove","keydown"].forEach(type=>playerModalForActivity.addEventListener(type,playerActivity,type==="touchstart"||type==="touchend"?{passive:true,capture:true}:true));
+ if(bingeFrameForActivity)["pointerenter","mouseenter","pointerdown","touchstart","mousemove"].forEach(type=>bingeFrameForActivity.addEventListener(type,playerActivity,type==="touchstart"?{passive:true}:false));
  playerModalForActivity.dataset.activityBound="true";
 }
 document.querySelectorAll("[data-close]").forEach(e=>e.onclick=()=>modal(e.dataset.close+"-modal",false));

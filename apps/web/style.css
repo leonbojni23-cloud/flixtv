@@ -1700,7 +1700,7 @@ html.deep-route-loading::after{
 .player-modal.css-fullscreen .bingeapi-video-wrapper,.player-modal.open .bingeapi-video-wrapper{position:absolute!important;inset:0!important;display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;height:100%!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#000!important;z-index:2!important;}
 .player-modal #bingeapi-frame{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;border:0!important;background:#000!important;z-index:2!important;pointer-events:auto!important;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
 .player-modal #bingeapi-frame[hidden]{display:none!important;}
-.player-modal .player-actions{position:absolute!important;top:calc(env(safe-area-inset-top,0px) + 16px)!important;left:auto!important;right:18px!important;z-index:2147483001!important;display:flex!important;align-items:center!important;gap:10px!important;pointer-events:none!important;}
+.player-modal .player-actions{position:absolute!important;top:calc(env(safe-area-inset-top,0px) + 16px)!important;left:16px!important;right:auto!important;z-index:2147483001!important;display:flex!important;align-items:center!important;gap:10px!important;pointer-events:none!important;}
 .player-modal .player-actions>*{pointer-events:auto!important;}
 .player-modal .content-intro{pointer-events:none!important;}
 .player-modal .content-intro.show{pointer-events:auto!important;}
@@ -1713,7 +1713,7 @@ html.deep-route-loading::after{
 html.flxtv-player-active,body.flxtv-player-active{width:100%!important;height:100%!important;min-height:100%!important;overflow:hidden!important;background:#000!important;}
 html.flxtv-player-active body{overscroll-behavior:none!important;}
 .player-modal.open{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;overflow:hidden!important;background:#000!important;z-index:2147483000!important;}
-@media(max-width:760px){.player-modal .player-actions{top:calc(env(safe-area-inset-top,0px) + 16px)!important;right:16px!important;}.player-modal .player-close{width:42px!important;height:42px!important;min-width:42px!important;}.player-loading-status{font-size:13px;padding:11px 14px;}}
+@media(max-width:760px){.player-modal .player-actions{top:calc(env(safe-area-inset-top,0px) + 16px)!important;left:14px!important;right:auto!important;}.player-modal .player-close{width:42px!important;height:42px!important;min-width:42px!important;}.player-loading-status{font-size:13px;padding:11px 14px;}}
 /* End BingeAPI player surface. */
 
 /* Netflix-inspired poster cards: artwork first, restrained typography.
@@ -6977,11 +6977,12 @@ html.flxtv-player-active,body.flxtv-player-active{background:#000!important}
   #player-modal.open .player-actions #player-close{transition:none!important}
 }
 
-/* iOS player Back button: place it at the upper-right edge of the video. */
+.player-modal .player-header-title{display:block;flex:1 1 auto;min-width:0;max-width:min(68vw,520px);overflow:hidden;color:rgba(255,255,255,.96);font-size:13px;font-weight:650;line-height:1.25;letter-spacing:.1px;white-space:nowrap;text-overflow:ellipsis;pointer-events:none;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+/* iOS player Back button: keep it at the upper-left edge with a left-facing icon. */
 #player-modal.open .player-actions{
   top:calc(env(safe-area-inset-top,0px) + 16px)!important;
-  left:auto!important;
-  right:18px!important;
+  left:16px!important;
+  right:auto!important;
 }
 
 /* FLIXTV Home background v2: one static artwork blur + strong sampled color fields.
