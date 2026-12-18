@@ -31,6 +31,18 @@ jobs:
           git fetch origin test-observability
           git checkout -B test-observability origin/test-observability
           git checkout origin/main -- apps/web tools/apply-test-overlay.js tools/test-observability.js tools/smoke-test-test-route.js
+          # git checkout updates tracked files but does not remove paths deleted from main.
+          # Remove legacy VOD files explicitly so the test branch mirrors main.
+          git rm -f --ignore-unmatch \
+            apps/web/api/subtitles.js \
+            apps/web/api/streams.js \
+            apps/web/api/imdb-videos.js \
+            apps/web/player/cinesrc-config.js \
+            apps/web/player/cinesrc-controller.js \
+            apps/web/player/cinesrc-events.js \
+            apps/web/player/playback-state.js \
+            apps/web/player/player-errors.js \
+            apps/web/streamimdb-sandbox.html
           node --check tools/apply-test-overlay.js
           node --check tools/test-observability.js
           node --check tools/smoke-test-test-route.js
