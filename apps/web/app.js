@@ -501,13 +501,6 @@ function ambientHslToRgb(h,s,l){
  else if(h<240){g=x;b=c}else if(h<300){r=x;b=c}else{r=c;b=x}
  return [r,g,b].map(v=>Math.round((v+m)*255));
 }
-function ambientPaletteColor(hsl,lightnessOffset=0,hueOffset=0){
- return ambientHslToRgb(
-  hsl.h+hueOffset,
-  ambientClamp(hsl.s+24,68,98),
-  ambientClamp(hsl.l+lightnessOffset+5,44,69)
- ).join(",");
-}
 function ambientFallbackPalette(){
  return {c1:"210,92,68",c2:"74,112,174",c3:"148,82,156"};
 }
