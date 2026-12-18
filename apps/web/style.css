@@ -6981,6 +6981,19 @@ html.flxtv-player-active,body.flxtv-player-active{background:#000!important}
   #player-modal.open .player-actions #player-close{transition:none!important}
 }
 
+/* The title and Back button share the exact same visibility state and transition. */
+#player-modal.open .player-header-title{
+ opacity:0!important;
+ visibility:hidden!important;
+ transform:translateY(-5px) scale(.98)!important;
+ transition:opacity .18s ease,transform .18s ease,visibility 0s linear .18s!important;
+}
+#player-modal.open.controls-visible .player-header-title{
+ opacity:1!important;
+ visibility:visible!important;
+ transform:translateY(0) scale(1)!important;
+ transition:opacity .18s ease,transform .18s ease,visibility 0s!important;
+}
 .player-modal .player-header-title{display:block;flex:0 1 auto;width:auto;min-width:0;max-width:min(52vw,260px);overflow:hidden;color:rgba(255,255,255,.96);font-size:13px;font-weight:650;line-height:1.25;letter-spacing:.05px;white-space:nowrap;text-overflow:ellipsis;pointer-events:none;text-shadow:0 1px 8px rgba(0,0,0,.5)}
 @media(max-width:760px){.player-modal .player-actions{gap:9px!important}.player-modal .player-actions #player-close{flex:0 0 38px!important;width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important}.player-modal .player-actions #player-close svg{width:19px!important;height:19px!important}.player-modal .player-header-title{max-width:52vw;font-size:12px;letter-spacing:0}}
 
