@@ -568,26 +568,28 @@ function readAmbientPalette(imageUrl){
  if(ambientPaletteCache.size>28)ambientPaletteCache.delete(ambientPaletteCache.keys().next().value);
  return task;
 }
-async function updateAmbientScene(imageUrl,paletteUrl,request){
+async function updateAmbientScene(imageUrl,paletteUrl,request,artPosition){
+ // Prepare the matching artwork first. The image has already been loaded by Hero,
+ // so the fixed wallpaper can start blending without waiting for color extraction.
+ const nextLayer=ambientLayer===0?1:0;
+ const next=$("app-ambient-scene-"+(nextLayer===0?"a":"b"));
+ const current=$("app-ambient-scene-"+(ambientLayer===0?"a":"b"));
+ if(!next||!current)return;
+ const art=next.querySelector(".ambient-scene-art");
+ if(art){
+  art.style.backgroundImage=imageUrl?'url("'+imageUrl+'")':'linear-gradient(135deg,#303b27,#171b11)';
+  art.style.backgroundPosition=artPosition||"center 32%";
+  art.style.backgroundSize="cover";
+ }
  let palette=null;
  // The same-origin TMDB proxy is the reliable CORS-safe source for pixel sampling.
  if(paletteUrl){try{palette=await readAmbientPalette(paletteUrl)}catch(_){}}
  if(!palette&&imageUrl&&imageUrl!==paletteUrl){try{palette=await readAmbientPalette(imageUrl)}catch(_){}}
  if(request!==showHero.requestId)return;
  const colors=palette||ambientFallbackPalette();
- // Update the artwork backdrop and its extracted color field together, then crossfade once.
- const nextLayer=ambientLayer===0?1:0;
- const next=$("app-ambient-scene-"+(nextLayer===0?"a":"b"));
- const current=$("app-ambient-scene-"+(ambientLayer===0?"a":"b"));
- if(!next||!current)return;
  next.style.setProperty("--ambient-c1",colors.c1);
  next.style.setProperty("--ambient-c2",colors.c2);
  next.style.setProperty("--ambient-c3",colors.c3);
- next.style.setProperty("--ambient-color-one","rgb("+colors.c1+")");
- next.style.setProperty("--ambient-color-two","rgb("+colors.c2+")");
- next.style.setProperty("--ambient-color-three","rgb("+colors.c3+")");
- const art=next.querySelector(".ambient-scene-art");
- if(art)art.style.backgroundImage=imageUrl?'url("'+imageUrl+'")':'linear-gradient(135deg,#303b27,#171b11)';
  requestAnimationFrame(()=>{
   if(request!==showHero.requestId)return;
   next.classList.add("active");
@@ -673,7 +675,7 @@ function showHero(index){
   document.querySelector("header.topbar").style.setProperty("--header-art",image);
   const paletteImagePath="/t/p/"+(loadedUrl===originalUrl?"original":"w1280")+path;
   const paletteImageUrl="/api/tmdb-image.js?path="+encodeURIComponent(paletteImagePath);
-  void updateAmbientScene(loadedUrl,paletteImageUrl,request);
+  void updateAmbientScene(loadedUrl,paletteImageUrl,request,heroFocusPosition(item));
   $("hero-content").classList.add("changing");
   clearTimeout(showHero.contentTimer);
   showHero.contentTimer=setTimeout(()=>{
