@@ -1055,19 +1055,6 @@ body.bf-reference-mode #home-page .top10-art{
   }
   body.bf-reference-mode #hero .hero-meta-item .bi { font-size: 1.06em !important; }
   body.bf-reference-mode #hero #hero-rating-item .bi { color: #fff !important; }
-  body.bf-reference-mode #hero #hero-overview {
-    display: -webkit-box !important;
-    max-width: 760px !important;
-    margin: 0 !important;
-    overflow: hidden !important;
-    color: rgba(255,255,255,.88) !important;
-    font-size: 18px !important;
-    line-height: 1.55 !important;
-    font-weight: 450 !important;
-    text-shadow: 0 2px 14px rgba(0,0,0,.50) !important;
-    -webkit-box-orient: vertical !important;
-    -webkit-line-clamp: 2 !important;
-  }
   body.bf-reference-mode #hero .hero-actions {
     display: flex !important;
     align-items: center !important;
@@ -1249,7 +1236,6 @@ body.bf-reference-mode #home-page .top10-art{
   body.bf-reference-mode #hero .hero-content { width: min(680px,64vw) !important; }
   body.bf-reference-mode #hero .hero-title-logo { max-width: min(660px,64vw) !important; max-height: 100px !important; }
   body.bf-reference-mode #hero .hero-meta { font-size: 15px !important; margin-bottom: 22px !important; }
-  body.bf-reference-mode #hero #hero-overview { font-size: 16px !important; }
   body.bf-reference-mode #hero .hero-play { height: 58px !important; min-width: 146px !important; width: 146px !important; flex-basis: 146px !important; }
   body.bf-reference-mode #hero .hero-utility-group { height: 58px !important; }
   body.bf-reference-mode #hero .hero-utility-button { height: 54px !important; flex-basis: 58px !important; width: 58px !important; }
@@ -1809,19 +1795,6 @@ body.bf-reference-mode .header-glass-button:focus-visible{
 }
 body.bf-reference-mode .search-trigger svg{color:#fff!important;stroke:currentColor!important;}
 
-/* Keep the Hero synopsis in its original layout position; align the text to the left. */
-body.bf-reference-mode #hero #hero-overview{
-  position:static!important;
-  top:auto!important;
-  right:auto!important;
-  left:auto!important;
-  bottom:auto!important;
-  transform:none!important;
-  width:auto!important;
-  max-width:760px!important;
-  text-align:left!important;
-}
-
 /* iPhone header controls: remove the nested blue capsule and keep two matching glass buttons. */
 @media(max-width:767px){
   body.bf-reference-mode .topbar .top-actions{
@@ -2237,7 +2210,6 @@ body.bf-provider-route .bf-provider-load-error{grid-column:1/-1;padding:14px 0;c
 
 /* Movies route: preserve the exact Home hero composition; only hide synopsis and reduce its height slightly. */
 body.bf-movies-route #hero[hidden]{display:none!important}
-body.bf-movies-route #hero #hero-overview{display:none!important}
 body.bf-movies-route #bf-route-page.bf-page{
  position:relative!important;z-index:2!important;margin-top:-34px!important;
  padding:0 0 110px!important;min-height:100dvh!important;
@@ -2460,7 +2432,6 @@ body.bf-movies-route .bf-movies-grid .bf-grid-meta{
 /* TV Shows route: exact Movies page styling and Home hero behavior. */
 /* Movies route: preserve the exact Home hero composition; only hide synopsis and reduce its height slightly. */
 body.bf-shows-route #hero[hidden]{display:none!important}
-body.bf-shows-route #hero #hero-overview{display:none!important}
 body.bf-shows-route #bf-route-page.bf-page{
  position:relative!important;z-index:2!important;margin-top:-34px!important;
  padding:0 0 110px!important;min-height:100dvh!important;
@@ -3128,4 +3099,12 @@ body.bf-reference-mode:not(.bf-movies-route):not(.bf-shows-route) #hero .hero-ba
   body.bf-reference-mode #home-page .poster-card .poster-art>img{
     box-shadow:none!important;
   }
+}
+
+/* FLIXTV Hero layout: compact metadata-to-actions spacing without a synopsis. */
+body.bf-reference-mode #hero .hero-meta{
+  margin-bottom:0!important;
+}
+body.bf-reference-mode #hero .hero-actions{
+  margin-top:18px!important;
 }
