@@ -120,21 +120,46 @@ const API=location.hostname.endsWith("github.io")?"https://flixtv-snowy.vercel.a
   }
   return nativeAnchorClick.call(this);
  };
- const removeInjectedAdElements=root=>{
-  if(!root||!root.querySelectorAll)return;
-  root.querySelectorAll('script[src],iframe[src],a[target="_blank"],[id*="ad-" i],[class*="advert" i],[class*="popup" i],[class*="popunder" i]').forEach(node=>{
-   if(node===document.querySelector("#bingeapi-frame"))return;
-   const src=node.getAttribute("src")||node.href||"";
-   if(node.tagName==="SCRIPT"||isAdUrl(src)||/advert|popunder|ad-container|ad-overlay/i.test((node.id||"")+" "+(node.className||""))){
-    if(node.tagName!=="SCRIPT"||isAdUrl(src)){node.remove();console.warn("[FLIXTV] Ad element removed:",src)}
-   }
-  });
+ const adCandidateSelector='script[src],iframe[src],a[target="_blank"],[id*="ad-" i],[class*="advert" i],[class*="popup" i],[class*="popunder" i]';
+ const adNamePattern=/advert|popunder|ad-container|ad-overlay/i;
+ const playerFrame=document.getElementById("bingeapi-frame");
+ const inspectAdNode=node=>{
+  if(!node||node===playerFrame)return;
+  const tag=node.tagName||"";
+  const src=(node.getAttribute&&node.getAttribute("src"))||node.href||"";
+  const target=(node.getAttribute&&node.getAttribute("target"))||"";
+  const name=String(node.id||"")+" "+(typeof node.className==="string"?node.className:"");
+  const blockedName=adNamePattern.test(name);
+  const blockedScript=tag==="SCRIPT"&&isAdUrl(src);
+  const blockedFrame=tag==="IFRAME"&&isAdUrl(src);
+  const blockedTab=tag==="A"&&target.toLowerCase()==="_blank"&&!isAllowedPlayerUrl(src);
+  if(blockedName||blockedScript||blockedFrame||blockedTab){
+   node.remove();
+   console.warn("[FLIXTV] Ad element removed:",src||name);
+  }
  };
- const observer=new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{
-  if(node.nodeType===1){removeInjectedAdElements(node);if(node.matches&&node.matches('a[target="_blank"]')&&!isAllowedPlayerUrl(node.href))node.remove()}
- })));
+ const removeInjectedAdElements=root=>{
+  if(!root)return;
+  if(root.nodeType===1)inspectAdNode(root);
+  if(!root.querySelectorAll)return;
+  root.querySelectorAll(adCandidateSelector).forEach(inspectAdNode);
+ };
+ const appMutationRoot=document.getElementById("app");
+ const observer=new MutationObserver(records=>{
+  for(const record of records){
+   for(const node of record.addedNodes){
+    if(node.nodeType!==1)continue;
+    if(appMutationRoot&&appMutationRoot.contains(node)){
+     const directCandidate=node.matches&&node.matches(adCandidateSelector);
+     const nestedCandidate=!directCandidate&&node.querySelector&&node.querySelector(adCandidateSelector);
+     if(!directCandidate&&!nestedCandidate)continue;
+    }
+    removeInjectedAdElements(node);
+   }
+  }
+ });
  observer.observe(document.documentElement,{childList:true,subtree:true});
- document.addEventListener("DOMContentLoaded",()=>removeInjectedAdElements(document));
+
 })();
 let selected=null,searchTimer=null,searchRequest=0,introTimer=null,controlsTimer=null,heroItems=[],heroIndex=0,heroTimer=null,heroLayer=0,ambientLayer=0,heroBusy=false;
 const ambientPaletteCache=new Map();
@@ -256,24 +281,34 @@ async function loadTitleVideos(item,details){
  return details;
 }
 const pagedRows=new Map();
+const INITIAL_ROW_CARD_COUNT=12;
+const ROW_CARD_BATCH_SIZE=8;
 async function appendRowPage(state){
  if(!state||!state.active||state.loading||state.done)return;
  state.loading=true;
- const nextPage=state.page+1;
  try{
-  const separator=state.path.includes("?")?"&":"?";
-  const data=await tmdb(state.path+separator+"page="+nextPage);
+  let results=[];
+  if(state.pendingItems&&state.pendingItems.length){
+   results=state.pendingItems.splice(0,ROW_CARD_BATCH_SIZE);
+  }else{
+   const nextPage=state.page+1;
+   const separator=state.path.includes("?")?"&":"?";
+   const data=await tmdb(state.path+separator+"page="+nextPage);
+   if(!state.active||pagedRows.get(state.id)!==state)return;
+   const pageResults=(data.results||[]).filter(item=>item.poster_path&&!state.seen.has(item.id));
+   pageResults.forEach(item=>state.seen.add(item.id));
+   results=pageResults.slice(0,ROW_CARD_BATCH_SIZE);
+   if(pageResults.length>results.length)state.pendingItems.push(...pageResults.slice(results.length));
+   state.page=nextPage;
+   state.totalPages=Math.min(Number(data.total_pages)||10,10);
+  }
   const container=$(state.id);
   if(!container||!state.active||pagedRows.get(state.id)!==state)return;
   if(state.observer){state.observer.disconnect();state.observer=null}
-  const results=(data.results||[]).filter(item=>item.poster_path&&!state.seen.has(item.id));
-  results.forEach(item=>state.seen.add(item.id));
   const hint=container.querySelector(".row-more-hint");
   if(hint)hint.remove();
   if(results.length)container.append(...results.map(state.renderCard||card));
-  state.page=nextPage;
-  state.totalPages=Math.min(Number(data.total_pages)||10,10);
-  state.done=state.page>=state.totalPages||results.length===0;
+  state.done=state.page>=state.totalPages&&(!state.pendingItems||state.pendingItems.length===0)||results.length===0;
   if(state.done&&container.__flixRowScrollHandler){
    container.removeEventListener("scroll",container.__flixRowScrollHandler);
    container.__flixRowScrollHandler=null;
@@ -281,20 +316,21 @@ async function appendRowPage(state){
   if(!state.done){
    const sentinel=document.createElement("div");
    sentinel.className="row-more-hint";
-   sentinel.textContent="Po ngarkohen titujt…";
+   sentinel.textContent="Shfleto për më shumë";
    sentinel.setAttribute("aria-live","polite");
    sentinel.style.cssText="flex:0 0 125px;min-height:70px;display:grid;place-items:center;color:#929bab;font-size:11px;text-align:center;padding:10px";
    container.append(sentinel);
    if("IntersectionObserver" in window){
     state.observer=new IntersectionObserver(entries=>{
      if(entries.some(entry=>entry.isIntersecting))appendRowPage(state);
-    },{root:container,rootMargin:"0px 420px 0px 0px",threshold:0});
+    },{root:container,rootMargin:"0px 260px 0px 0px",threshold:0});
     state.observer.observe(sentinel);
    }
   }
  }catch(error){
   if(state.active&&pagedRows.get(state.id)===state){
    state.done=true;
+   state.pendingItems.length=0;
    if(state.observer){state.observer.disconnect();state.observer=null}
    const container=$(state.id),hint=container&&container.querySelector(".row-more-hint");
    if(hint){hint.textContent="Nuk u ngarkuan titujt e tjerë.";hint.classList.add("row-more-error")}
@@ -324,13 +360,14 @@ async function row(id,path,renderCard=card){
   const data=await tmdb(path);
   if(container.__flixRowRequest!==request)return data.results||[];
   const results=(data.results||[]).filter(item=>item.poster_path);
-  container.replaceChildren(...results.map(renderCard));
+  const initialResults=results.slice(0,INITIAL_ROW_CARD_COUNT);
+  container.replaceChildren(...initialResults.map(renderCard));
   const state={
    id,path,renderCard,page:1,totalPages:Math.min(Number(data.total_pages)||10,10),
    loading:false,done:false,active:true,seen:new Set(results.map(item=>item.id)),
-   observer:null,scrollTimer:null
+   pendingItems:results.slice(INITIAL_ROW_CARD_COUNT),observer:null,scrollTimer:null
   };
-  state.done=state.page>=state.totalPages||results.length===0;
+  state.done=state.page>=state.totalPages&&state.pendingItems.length===0||results.length===0;
   pagedRows.set(id,state);
   if(!state.done){
    const sentinel=document.createElement("div");
@@ -342,19 +379,20 @@ async function row(id,path,renderCard=card){
    if("IntersectionObserver" in window){
     state.observer=new IntersectionObserver(entries=>{
      if(entries.some(entry=>entry.isIntersecting))appendRowPage(state);
-    },{root:container,rootMargin:"0px 420px 0px 0px",threshold:0});
+    },{root:container,rootMargin:"0px 260px 0px 0px",threshold:0});
     state.observer.observe(sentinel);
+   }else{
+    const onScroll=()=>{
+     clearTimeout(state.scrollTimer);
+     state.scrollTimer=setTimeout(()=>{
+      if(state.active&&pagedRows.get(id)===state&&container.scrollLeft+container.clientWidth>=container.scrollWidth-220){
+       appendRowPage(state);
+      }
+     },120);
+    };
+    container.__flixRowScrollHandler=onScroll;
+    container.addEventListener("scroll",onScroll,{passive:true});
    }
-   const onScroll=()=>{
-    clearTimeout(state.scrollTimer);
-    state.scrollTimer=setTimeout(()=>{
-     if(state.active&&pagedRows.get(id)===state&&container.scrollLeft+container.clientWidth>=container.scrollWidth-260){
-      appendRowPage(state);
-     }
-    },100);
-   };
-   container.__flixRowScrollHandler=onScroll;
-   container.addEventListener("scroll",onScroll,{passive:true});
   }
   return data.results||[];
  }catch(error){
@@ -643,21 +681,22 @@ function showHero(index){
   return;
  }
  const originalUrl=IMG+"original"+path;
- const fallbackUrl=IMG+"w1280"+path;
+ const primaryUrl=IMG+"w1280"+path;
  const hero=$("hero");
  const preload=new Image();
  preload.decoding="async";
- preload.onload=()=>commitHero(originalUrl);
+ preload.fetchPriority="high";
+ preload.onload=()=>commitHero(primaryUrl);
  preload.onerror=()=>{
   if(request!==showHero.requestId)return;
   const fallback=new Image();
   fallback.decoding="async";
-  fallback.onload=()=>commitHero(fallbackUrl);
+  fallback.onload=()=>commitHero(originalUrl);
   fallback.onerror=()=>{
    if(request!==showHero.requestId)return;
    notice("Fotografia e Hero nuk u ngarkua. Po ruaj titullin aktual për të shmangur mospërputhjen.");
   };
-  fallback.src=fallbackUrl;
+  fallback.src=originalUrl;
  };
  function commitHero(loadedUrl){
   if(request!==showHero.requestId)return;
@@ -715,7 +754,7 @@ function showHero(index){
    requestAnimationFrame(()=>$("hero-content").classList.remove("changing"));
   },180);
  }
- preload.src=originalUrl;
+ preload.src=primaryUrl;
 }
 showHero.requestId=0;
 function startHeroTimer(){

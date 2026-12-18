@@ -3095,3 +3095,37 @@ body.bf-reference-mode:not(.bf-movies-route):not(.bf-shows-route) #hero .hero-ba
   body.bf-reference-mode #app-ambient .ambient-scene-art,
   body.bf-reference-mode #hero .hero-backdrop{animation:none!important;transition:none!important}
 }
+
+/* FLIXTV desktop performance profile v1.
+   Reduce full-viewport blur and repeated live glass surfaces without changing
+   layout, card sizes, Hero geometry, or mobile styling. */
+@media(min-width:761px){
+  body.bf-reference-mode #app-ambient .ambient-scene-art{
+    filter:blur(26px) saturate(1.55) brightness(.90)!important;
+  }
+  body.bf-reference-mode .topbar,
+  body.bf-reference-mode .desktop-nav,
+  body.bf-reference-mode .search-trigger,
+  body.bf-reference-mode .header-glass-button,
+  body.bf-reference-mode .hero-utility-group,
+  body.bf-reference-mode .hero-utility-button,
+  body.bf-reference-mode .hero-controls button,
+  body.bf-reference-mode .poster-rating,
+  body.bf-reference-mode .bf-grid-rating,
+  body.bf-reference-mode .bf-search-input,
+  body.bf-reference-mode .bf-library-filters,
+  body.bf-reference-mode .bf-library-clear{
+    -webkit-backdrop-filter:none!important;
+    backdrop-filter:none!important;
+  }
+  body.bf-reference-mode .desktop-nav{
+    background:rgba(18,21,29,.88)!important;
+  }
+  body.bf-reference-mode .poster-rating,
+  body.bf-reference-mode .bf-grid-rating{
+    background:rgba(5,6,11,.82)!important;
+  }
+  body.bf-reference-mode #home-page .poster-card .poster-art>img{
+    box-shadow:none!important;
+  }
+}
