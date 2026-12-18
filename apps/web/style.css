@@ -26,6 +26,10 @@
 }
 
 /* Featured carousel: compact layout and cinematic crossfade */
+/* Keep hero artwork above the section background inside its isolated stacking context. */
+#hero .hero-backdrop{z-index:0!important;pointer-events:none!important}
+#hero .hero-content{z-index:1!important}
+
 .hero{min-height:500px;height:min(68vw,620px);max-height:620px;position:relative;display:flex;align-items:flex-end;overflow:hidden;isolation:isolate;background:#080a0f;padding:54px clamp(22px,7vw,100px) 52px}
 .hero-backdrop{position:absolute;inset:0;z-index:-2;background-size:cover;background-position:center 34%;opacity:0;transform:scale(1.035);transition:opacity 1.05s cubic-bezier(.22,.61,.36,1),transform 7.5s ease}
 .hero-backdrop:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,7,12,.94) 0%,rgba(5,7,12,.78) 38%,rgba(5,7,12,.22) 100%),linear-gradient(0deg,#090b10 0%,rgba(9,11,16,.62) 18%,transparent 68%)}
@@ -6977,7 +6981,9 @@ html.flxtv-player-active,body.flxtv-player-active{background:#000!important}
   #player-modal.open .player-actions #player-close{transition:none!important}
 }
 
-.player-modal .player-header-title{display:block;flex:1 1 auto;min-width:0;max-width:min(68vw,520px);overflow:hidden;color:rgba(255,255,255,.96);font-size:13px;font-weight:650;line-height:1.25;letter-spacing:.1px;white-space:nowrap;text-overflow:ellipsis;pointer-events:none;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.player-modal .player-header-title{display:block;flex:0 1 auto;width:auto;min-width:0;max-width:min(52vw,260px);overflow:hidden;color:rgba(255,255,255,.96);font-size:13px;font-weight:650;line-height:1.25;letter-spacing:.05px;white-space:nowrap;text-overflow:ellipsis;pointer-events:none;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+@media(max-width:760px){.player-modal .player-actions{gap:9px!important}.player-modal .player-actions #player-close{flex:0 0 38px!important;width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important}.player-modal .player-actions #player-close svg{width:19px!important;height:19px!important}.player-modal .player-header-title{max-width:52vw;font-size:12px;letter-spacing:0}}
+
 /* iOS player Back button: keep it at the upper-left edge with a left-facing icon. */
 #player-modal.open .player-actions{
   top:calc(env(safe-area-inset-top,0px) + 16px)!important;
