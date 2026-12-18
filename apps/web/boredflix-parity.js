@@ -408,34 +408,6 @@ async function loadHomeExtras(){
  }catch(e){console.warn("[FLIXTV] Added home rows unavailable",e)}
  try{renderHomeServices(await loadProviders())}catch(e){console.warn("[FLIXTV] Provider list unavailable",e)}
 }
-function shader(){
- var c=doc.createElement("canvas");c.className="bf-fluid-canvas";c.setAttribute("aria-hidden","true");doc.body.appendChild(c);
- var fallback=doc.createElement("div");fallback.className="bf-motion-fallback";fallback.setAttribute("aria-hidden","true");doc.body.appendChild(fallback);
- if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
- var gl=c.getContext("webgl",{alpha:true,antialias:false,powerPreference:"low-power"});if(!gl)return;
- var vs="attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
- var fs="precision mediump float;uniform vec2 r;uniform float t;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}float fb(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p*=2.02;a*=.5;}return v;}void main(){vec2 q=gl_FragCoord.xy/r,p=(q-.5)*vec2(r.x/r.y,1.);float tm=t*.055;vec2 w=vec2(fb(p*1.6+vec2(tm,0.)),fb(p*1.7+vec2(0.,-tm)));vec2 d=p+(w-.5)*1.5;float f=fb(d*2.2+vec2(-tm*.6,tm*.4)),g=fb(d*1.3+vec2(1.7,-tm*.3));vec3 col=mix(vec3(.075,.095,.045),vec3(.31,.22,.085),smoothstep(.28,.78,f));col=mix(col,vec3(.24,.245,.13),smoothstep(.36,.82,g)*.42);gl_FragColor=vec4(col,.46);}";
- function compile(type,src){var s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){gl.deleteShader(s);return null}return s}
- var a=compile(gl.VERTEX_SHADER,vs),b=compile(gl.FRAGMENT_SHADER,fs);if(!a||!b){c.style.display="none";return}
- var pr=gl.createProgram();gl.attachShader(pr,a);gl.attachShader(pr,b);gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){c.style.display="none";return}fallback.style.display="none";
- gl.useProgram(pr);var buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);
- var pos=gl.getAttribLocation(pr,"p");gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
- var rr=gl.getUniformLocation(pr,"r"),tt=gl.getUniformLocation(pr,"t"),start=performance.now(),raf=0,timer=0;
- function resize(){var dpr=Math.min(devicePixelRatio||1,1.3),w=Math.max(1,Math.floor(innerWidth*dpr)),h=Math.max(1,Math.floor(innerHeight*dpr));if(c.width!==w||c.height!==h){c.width=w;c.height=h;gl.viewport(0,0,w,h)}}
- function stop(){if(timer)clearTimeout(timer);timer=0;if(raf)cancelAnimationFrame(raf);raf=0}
- var playerLayer=$("player-modal"),scrollResumeTimer=0,scrolling=false;
- function shouldRun(){return !doc.hidden&&!scrolling&&c.isConnected&&doc.body&&!doc.body.classList.contains("bf-provider-route")&&!doc.body.classList.contains("bf-movies-route")&&!doc.body.classList.contains("bf-shows-route")&&!(playerLayer&&playerLayer.classList.contains("open"))}
- function schedule(){if(!shouldRun()||timer||raf)return;timer=window.setTimeout(function(){timer=0;if(shouldRun())raf=requestAnimationFrame(draw)},16)}
- function sync(){if(shouldRun())schedule();else stop()}
- function draw(now){raf=0;if(!shouldRun())return;resize();gl.uniform2f(rr,c.width,c.height);gl.uniform1f(tt,(now-start)/1000);gl.drawArrays(gl.TRIANGLES,0,6);schedule()}
- function pauseDuringScroll(){scrolling=true;stop();clearTimeout(scrollResumeTimer);scrollResumeTimer=window.setTimeout(function(){scrolling=false;sync()},180)}
- resize();sync();
- window.addEventListener("scroll",pauseDuringScroll,{passive:true});
- doc.addEventListener("visibilitychange",sync);
- if(window.MutationObserver&&doc.body){var routeObserver=new MutationObserver(sync);routeObserver.observe(doc.body,{attributes:true,attributeFilter:["class"]});if(playerLayer)routeObserver.observe(playerLayer,{attributes:true,attributeFilter:["class"]})}
- c.addEventListener("webglcontextlost",function(e){e.preventDefault();stop();c.style.display="none"});
- c.addEventListener("webglcontextrestored",function(){c.style.display="block";sync()});
-}
 function install(){
  doc.body.classList.add("bf-reference-mode");ensurePanel().hidden=true;installHeader();reorderHome();
  var intent=window.__FLIXTV_ROUTE_INTENT,params=new URLSearchParams(location.search);
