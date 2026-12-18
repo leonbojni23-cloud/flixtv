@@ -747,10 +747,6 @@ function showHero(index){
    $("hero-add").onclick=()=>toggleHeroSaved(item);
    renderHeroSaveButton(item);
    void applyHeroLogo(item,request);
-   $("hero-overview").textContent=item.overview||"Po përgatitet përshkrimi…";
-   getAlbanianOverview(item,kind(item)).then(translated=>{
-    if(request===showHero.requestId&&translated)$("hero-overview").textContent=translated;
-   }).catch(()=>{});
    requestAnimationFrame(()=>$("hero-content").classList.remove("changing"));
   },180);
  }
@@ -1401,7 +1397,6 @@ async function home(){
    }else{
     $("hero").style.backgroundImage="linear-gradient(135deg,#202938,#090b10)";
     $("hero-title").textContent="Discover something great.";
-    $("hero-overview").textContent="Movies and series, all in one place.";
     notice("Katalogu nuk ktheu tituj të përzgjedhur.");
    }
   }catch(error){
