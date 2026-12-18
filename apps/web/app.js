@@ -1956,6 +1956,8 @@ async function openResolvedPlayback(item,season,episode,button=null,resumeTime=0
   $("details-modal").classList.remove("open");
   playbackReturnToTitlePage=!$("title-page").hidden;
   currentPlayback={item,season:mediaType==="tv"?Number(season||1):null,episode:mediaType==="tv"?Number(episode||1):null};
+  const headerTitle=$("player-header-title");
+  if(headerTitle)headerTitle.textContent=title(item)+(mediaType==="tv"?" · S"+String(Math.max(1,Number(season)||1)).padStart(2,"0")+"E"+String(Math.max(1,Number(episode)||1)).padStart(2,"0"):"");
   latestPlaybackTime=0;latestPlaybackDuration=0;lastProgressWrite=0;
   pendingBingeResumeTime=Math.max(0,Number(resumeTime)||0);bingeResumeApplied=pendingBingeResumeTime<=0;
   
@@ -1985,6 +1987,7 @@ async function openResolvedPlayback(item,season,episode,button=null,resumeTime=0
     url.pathname+="/"+Math.max(1,Number(season)||1)+"/"+Math.max(1,Number(episode)||1);
   }
   url.searchParams.set("theme","dark");
+  url.searchParams.set("title","0");
   url.searchParams.set("sub_lang","alb");
   url.searchParams.set("sub_os","1");
   url.searchParams.set("autoplay","1");
