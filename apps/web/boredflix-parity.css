@@ -1578,9 +1578,7 @@ body.bf-reference-mode #hero .hero-backdrop {
   overflow: hidden !important;
   pointer-events: none !important;
 }
-@keyframes flix-cover-camera-motion{0%{transform:scale(1.075) translate3d(1.8%,.4%,0)}50%{transform:scale(1.155) translate3d(-2.2%,-.8%,0)}100%{transform:scale(1.105) translate3d(1.5%,.5%,0)}}
-body.bf-reference-mode #hero .hero-backdrop.active{animation:flix-cover-camera-motion 19s ease-in-out infinite alternate!important;will-change:transform!important}
-@media(prefers-reduced-motion:reduce){body.bf-reference-mode #hero .hero-backdrop.active{animation:none!important;transform:scale(1.08)!important}}
+50%{transform:scale(1.155) translate3d(-2.2%,-.8%,0)}100%{transform:scale(1.105) translate3d(1.5%,.5%,0)}}
 
 /* Smoke belongs UNDER the Hero cover: it rises from the cover's lower edge,
    rather than sitting as a translucent layer over the artwork. */
@@ -2863,4 +2861,128 @@ body.bf-search-route .bf-page-search .bf-grid-meta{
 body.bf-search-route .bf-page-search .bf-grid-card{
  align-self:start!important;
  border-radius:11px!important;
+}
+
+/* FLIXTV Home backdrop v3
+   Pin the wallpaper to the viewport and dissolve the Hero into a blurred copy
+   of the exact same artwork and focal position. No scroll parallax or camera drift. */
+html,body{background:#080d17!important}
+body.bf-reference-mode #app-ambient{
+  position:fixed!important;
+  inset:0!important;
+  top:0!important;right:0!important;bottom:0!important;left:0!important;
+  width:100vw!important;
+  height:100vh!important;
+  z-index:0!important;
+  display:block!important;
+  overflow:hidden!important;
+  pointer-events:none!important;
+  transform:none!important;
+  contain:paint!important;
+}
+body.bf-reference-mode #app{
+  position:relative!important;
+  z-index:1!important;
+  background:transparent!important;
+}
+body.bf-reference-mode #app-ambient .ambient-scene{
+  position:absolute!important;
+  inset:0!important;
+  background:
+    radial-gradient(ellipse 78% 66% at 18% 20%,rgba(var(--ambient-c1),.50) 0%,rgba(var(--ambient-c1),.17) 48%,transparent 76%),
+    radial-gradient(ellipse 74% 68% at 84% 38%,rgba(var(--ambient-c2),.40) 0%,rgba(var(--ambient-c2),.14) 48%,transparent 78%),
+    radial-gradient(ellipse 80% 62% at 52% 92%,rgba(var(--ambient-c3),.22) 0%,transparent 72%),
+    #080d17!important;
+  transition:opacity 1.1s ease!important;
+}
+body.bf-reference-mode #app-ambient .ambient-scene-art{
+  inset:-7%!important;
+  background-size:cover!important;
+  background-position:var(--ambient-art-position,center 32%)!important;
+  background-repeat:no-repeat!important;
+  filter:blur(50px) saturate(1.8) brightness(.88)!important;
+  opacity:.52!important;
+  transform:none!important;
+  animation:none!important;
+  transition:opacity 1.1s ease!important;
+  -webkit-mask-image:none!important;
+  mask-image:none!important;
+}
+body.bf-reference-mode #app-ambient .ambient-scene.active .ambient-scene-art{opacity:.64!important}
+body.bf-reference-mode #app-ambient .ambient-shade{
+  background:
+    linear-gradient(180deg,rgba(5,8,14,.02) 0%,rgba(5,8,14,.06) 34%,rgba(5,8,14,.20) 68%,rgba(8,13,23,.60) 100%),
+    linear-gradient(90deg,rgba(8,13,23,.10),transparent 58%,rgba(8,13,23,.08))!important;
+}
+/* Hero now occupies its complete frame. Its sharp image gradually becomes
+   transparent over the identical fixed, blurred image below it. */
+body.bf-reference-mode:not(.bf-movies-route):not(.bf-shows-route) #hero.hero{
+  background:transparent!important;
+  isolation:isolate!important;
+}
+body.bf-reference-mode:not(.bf-movies-route):not(.bf-shows-route) #hero .hero-backdrop{
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  z-index:0!important;
+  transform:none!important;
+  animation:none!important;
+  will-change:auto!important;
+  transition:opacity .9s ease!important;
+  background-position:var(--hero-position,center 32%)!important;
+  -webkit-mask-image:linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 42%,
+    rgba(0,0,0,.99) 50%,
+    rgba(0,0,0,.95) 58%,
+    rgba(0,0,0,.86) 66%,
+    rgba(0,0,0,.70) 74%,
+    rgba(0,0,0,.50) 82%,
+    rgba(0,0,0,.30) 89%,
+    rgba(0,0,0,.12) 96%,
+    transparent 100%
+  )!important;
+  mask-image:linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 42%,
+    rgba(0,0,0,.99) 50%,
+    rgba(0,0,0,.95) 58%,
+    rgba(0,0,0,.86) 66%,
+    rgba(0,0,0,.70) 74%,
+    rgba(0,0,0,.50) 82%,
+    rgba(0,0,0,.30) 89%,
+    rgba(0,0,0,.12) 96%,
+    transparent 100%
+  )!important;
+}
+body.bf-reference-mode:not(.bf-movies-route):not(.bf-shows-route) #hero .hero-backdrop.active{
+  opacity:1!important;
+  transform:none!important;
+  animation:none!important;
+}
+body.bf-reference-mode:not(.bf-movies-route):not(.bf-shows-route) #hero .hero-backdrop::after{
+  background:linear-gradient(90deg,rgba(5,7,11,.42) 0%,rgba(5,7,11,.18) 38%,rgba(5,7,11,.03) 76%,transparent 88%)!important;
+}
+body.bf-reference-mode:not(.bf-movies-route):not(.bf-shows-route) #hero::before{
+  background:linear-gradient(90deg,rgba(8,13,23,.30) 0%,rgba(8,13,23,.12) 38%,transparent 78%)!important;
+}
+body.bf-reference-mode:not(.bf-movies-route):not(.bf-shows-route) #hero .hero-content{z-index:4!important}
+body.bf-reference-mode:not(.bf-movies-route):not(.bf-shows-route) #hero .hero-dots{z-index:5!important}
+@media(max-width:760px){
+  body.bf-reference-mode #app-ambient .ambient-scene-art{
+    filter:blur(42px) saturate(1.7) brightness(.88)!important;
+    opacity:.48!important;
+  }
+  body.bf-reference-mode #app-ambient .ambient-scene.active .ambient-scene-art{opacity:.60!important}
+  body.bf-reference-mode:not(.bf-movies-route):not(.bf-shows-route) #hero .hero-backdrop{
+    -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 35%,rgba(0,0,0,.98) 46%,rgba(0,0,0,.92) 56%,rgba(0,0,0,.78) 66%,rgba(0,0,0,.56) 77%,rgba(0,0,0,.32) 88%,rgba(0,0,0,.12) 96%,transparent 100%)!important;
+    mask-image:linear-gradient(to bottom,#000 0%,#000 35%,rgba(0,0,0,.98) 46%,rgba(0,0,0,.92) 56%,rgba(0,0,0,.78) 66%,rgba(0,0,0,.56) 77%,rgba(0,0,0,.32) 88%,rgba(0,0,0,.12) 96%,transparent 100%)!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  body.bf-reference-mode #app-ambient .ambient-scene,
+  body.bf-reference-mode #app-ambient .ambient-scene-art{transition:none!important;animation:none!important}
+  body.bf-reference-mode #hero .hero-backdrop{transition:none!important;animation:none!important}
 }
