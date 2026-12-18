@@ -457,7 +457,7 @@ const heroGenreIconClass={
  28:"bi-lightning-charge-fill",12:"bi-compass-fill",16:"bi-film",35:"bi-emoji-laughing",
  80:"bi-fingerprint",99:"bi-camera-video",18:"bi-chat-square-quote",10751:"bi-people-fill",
  14:"bi-stars",36:"bi-hourglass-split",27:"bi-emoji-dizzy",10402:"bi-music-note-beamed",
- 9648:"bi-eye",10749:"bi-heart-fill",878:"bi-telescope",10770:"bi-tv",53:"bi-eye-slash",
+ 9648:"bi-eye",10749:"bi-heart-fill",878:"bi-rocket-takeoff",10770:"bi-tv",53:"bi-eye-slash",
  10752:"bi-shield-fill",37:"bi-sunset-fill",10759:"bi-signpost-split",10762:"bi-balloon",
  10763:"bi-newspaper",10764:"bi-camera-reels",10765:"bi-moon-stars",10766:"bi-heart-pulse",
  10767:"bi-mic-fill",10768:"bi-bank"
