@@ -7050,3 +7050,29 @@ body.flxtv-player-active #app-ambient{display:none!important}
 @media(prefers-reduced-motion:reduce){
   #app-ambient .ambient-scene,#app-ambient .ambient-scene-art{transition:none!important;animation:none!important}
 }
+
+
+/* Compact season selector and mark-all-seen control on mobile series details */
+body.flxtv-series-detail .series-season-trigger{
+ font-size:17px!important;
+ font-weight:650!important;
+ gap:7px!important;
+}
+body.flxtv-series-detail .series-season-trigger svg{
+ width:15px!important;
+ height:15px!important;
+}
+body.flxtv-series-detail .series-seen-all{
+ width:38px!important;
+ height:38px!important;
+ min-width:38px!important;
+ min-height:38px!important;
+}
+body.flxtv-series-detail .series-seen-all svg{
+ width:19px!important;
+ height:19px!important;
+}
+@media(max-width:760px){
+ body.flxtv-series-detail .series-season-trigger{font-size:17px!important}
+ body.flxtv-series-detail .series-seen-all{width:38px!important;height:38px!important}
+}
