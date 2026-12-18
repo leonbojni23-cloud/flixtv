@@ -150,9 +150,6 @@ body.bf-reference-mode .top10-card:focus-visible{outline:2px solid #fcd34d;outli
 .bf-provider-tabs{display:flex;gap:8px;margin:0 0 12px}
 .bf-provider-tab{padding:9px 15px;border-radius:999px;border:1px solid rgba(255,255,255,.13);background:transparent;color:rgba(255,255,255,.6);font-size:12px;font-weight:700}
 .bf-provider-tab.active{background:#fff;color:#101116;border-color:#fff}
-.bf-fluid-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.42}
-.bf-motion-fallback{position:fixed;inset:-20%;z-index:0;pointer-events:none;filter:blur(72px);opacity:.23;background:radial-gradient(ellipse at 15% 22%,#273c55 0,transparent 35%),radial-gradient(ellipse at 85% 18%,#412949 0,transparent 32%),radial-gradient(ellipse at 60% 78%,#3d3343 0,transparent 35%);animation:bf-drift 34s ease-in-out infinite alternate}
-@keyframes bf-drift{0%{transform:translate3d(-2%,1%,0) scale(1)}50%{transform:translate3d(2%,-1%,0) scale(1.08)}100%{transform:translate3d(-1%,2%,0) scale(1.02)}}
 @media(min-width:380px){.bf-library-tab{font-size:22px}}
 @media(min-width:640px){.bf-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 16px}.bf-grid-library{grid-template-columns:repeat(4,minmax(0,1fr))}.bf-grid-continue{grid-template-columns:repeat(2,minmax(0,1fr))}.bf-library-tab{font-size:28px}.bf-library-tabs{gap:20px}}
 @media(min-width:768px){.bf-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.bf-grid-library{grid-template-columns:repeat(5,minmax(0,1fr))}
@@ -209,7 +206,7 @@ body.bf-reference-mode .top10-card:focus-visible{outline:2px solid #fcd34d;outli
 @media(max-width:390px){.bf-grid{gap:16px 9px}.bf-grid-library{gap:20px 10px}:root{--bf-gutter:17px}body.bf-reference-mode .hero{min-height:540px!important}body.bf-reference-mode .hero h1{font-size:34px!important}body.bf-reference-mode .hero-controls{display:none}.bf-grid{gap:19px 8px}}
 @media(hover:hover) and (pointer:fine){body.bf-reference-mode .poster-card:hover .poster-hover,body.bf-reference-mode .top10-card:hover .top10-overlay{opacity:1}body.bf-reference-mode .poster-card:hover .poster-art>img{transform:scale(1.045)}}
 @media(hover:none){body.bf-reference-mode .poster-hover{opacity:0}body.bf-reference-mode .poster-card:active .poster-hover{opacity:1}.bf-grid-hover{opacity:0}.bf-grid-card:active .bf-grid-hover{opacity:1}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.bf-fluid-canvas,.bf-motion-fallback{display:none!important}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
 /* 2026-11 responsive polish: stable Top 10 spacing, horizontal Continue Watching,
    readable ratings, compact library cards and a real Surprise Me selection. */
@@ -756,14 +753,6 @@ body.bf-reference-mode .header-glass-button:hover{
 body.bf-reference-mode .search-trigger svg{width:19px;height:19px}
 body.bf-reference-mode .header-glass-button{font-size:17px!important}
 body.bf-reference-mode .mobile-nav{display:none!important}
-body.bf-reference-mode .bf-fluid-canvas{opacity:.28!important}
-body.bf-reference-mode .bf-motion-fallback{
-  opacity:.30!important;
-  background:
-    radial-gradient(ellipse at 17% 28%,#55502a 0,transparent 36%),
-    radial-gradient(ellipse at 78% 16%,#63401f 0,transparent 34%),
-    radial-gradient(ellipse at 52% 78%,#354027 0,transparent 40%)!important;
-}
 body.bf-reference-mode #home-page .top10-section .section-heading{margin-bottom:8px!important}
 body.bf-reference-mode #top10-section .section-heading{margin-bottom:8px!important}
 body.bf-reference-mode #top10-section .section-heading h2{
@@ -1212,8 +1201,6 @@ body.bf-reference-mode #home-page .top10-art{
     -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 20l4.2-1 10.6-10.6a2.2 2.2 0 0 0-3.1-3.1L5.1 15.9 4 20z' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat !important;
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 20l4.2-1 10.6-10.6a2.2 2.2 0 0 0-3.1-3.1L5.1 15.9 4 20z' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat !important;
   }
-  body.bf-reference-mode .bf-fluid-canvas { opacity: .16 !important; }
-  body.bf-reference-mode .bf-motion-fallback { opacity: .14 !important; }
 }
 
 @media (min-width: 768px) and (max-width: 1099px) {

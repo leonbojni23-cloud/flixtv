@@ -437,7 +437,7 @@ function shader(){
  c.addEventListener("webglcontextrestored",function(){c.style.display="block";sync()});
 }
 function install(){
- doc.body.classList.add("bf-reference-mode");ensurePanel().hidden=true;installHeader();reorderHome();shader();
+ doc.body.classList.add("bf-reference-mode");ensurePanel().hidden=true;installHeader();reorderHome();
  var intent=window.__FLIXTV_ROUTE_INTENT,params=new URLSearchParams(location.search);
  if(intent){current.query=intent.query||"";var initialSort=intent.sortBy||"",initialUrl=routeUrl(intent.page,intent.provider)+(intent.page==="search"&&current.query?"?q="+encodeURIComponent(current.query):initialSort?"?sortBy="+encodeURIComponent(initialSort):"");history.replaceState({flixView:{page:"home",sports:false,search:false,scrollY:0},bfRoute:intent},"",initialUrl);render(intent.page,intent.provider,intent.sortBy||intent.query)}
  else if(location.pathname==="/sports")render("sports");
