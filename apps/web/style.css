@@ -26,9 +26,6 @@
 }
 
 /* Featured carousel: compact layout and cinematic crossfade */
-/* Keep hero artwork above the section background inside its isolated stacking context. */
-#hero .hero-backdrop{z-index:0!important;pointer-events:none!important}
-#hero .hero-content{z-index:1!important}
 
 .hero{min-height:500px;height:min(68vw,620px);max-height:620px;position:relative;display:flex;align-items:flex-end;overflow:hidden;isolation:isolate;background:#080a0f;padding:54px clamp(22px,7vw,100px) 52px}
 .hero-backdrop{position:absolute;inset:0;z-index:-2;background-size:cover;background-position:center 34%;opacity:0;transform:scale(1.035);transition:opacity 1.05s cubic-bezier(.22,.61,.36,1),transform 7.5s ease}
