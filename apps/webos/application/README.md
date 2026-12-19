@@ -9,7 +9,7 @@ FLIXTV is a lightweight 1920×1080 streaming interface designed for LG webOS tel
 - Main UI: HTML, CSS and JavaScript, no build step
 - Catalog: TMDB
 - Playback: BingeAPI iframe
-- Default subtitle language: Albanian (`sub_lang=alb`) with BingeAPI's built-in subtitle fallback
+- Default subtitle language: English (`sub_lang=en`) because the current webOS interface is English; Albanian is selected only when `TV_PROFILE.language` is `sq`.
 - Target: LG webOS 10.x and newer Chromium-based webOS browsers
 
 ## TV performance strategy
@@ -30,8 +30,8 @@ The player uses:
 - Movies: `https://bingeapi.st/embed/movie/{tmdbId}`
 - Episodes: `https://bingeapi.st/embed/tv/{tmdbId}/{season}/{episode}`
 - `autoplay=1`
-- `sub_lang=alb`
-- `sub_os=1`
+- `sub_lang=en` by default (or `alb` when the active TV profile language is `sq`)
+- No automatic OpenSubtitles fallback
 - Dark player theme with FLIXTV red controls
 
 The iframe intentionally has no `sandbox` attribute because BingeAPI's documentation says sandbox blocks scripts required by the player. The iframe fills the complete 1920×1080 player surface, so playback opens in an immersive full-screen app view. Native video fullscreen remains controlled by the embedded player and webOS browser permissions.
