@@ -2319,8 +2319,8 @@ async function openResolvedPlayback(item,season,episode,button=null,resumeTime=0
   }
   url.searchParams.set("theme","dark");
   url.searchParams.set("title","0");
-  url.searchParams.set("sub_lang","alb");
-  url.searchParams.set("sub_os","1");
+  const subtitleLanguage=activeWatchProfile?.language==="en"?"en":"alb";
+  url.searchParams.set("sub_lang",subtitleLanguage);
   url.searchParams.set("autoplay","1");
   url.searchParams.set("autonext","1");
   frame.onload=()=>{
