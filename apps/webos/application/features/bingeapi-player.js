@@ -10,7 +10,8 @@ function buildUrl(item,request){
  if(!id)throw new Error("Mungon TMDB ID për këtë titull.");
  var params=new URLSearchParams();
  params.set("autoplay","1");params.set("theme","dark");params.set("color","e50936");params.set("bg","08090d");
- params.set("sub_lang","alb");params.set("sub_os","1");params.set("autonext","1");params.set("right_click","0");
+ var subtitleLanguage=window.TV_PROFILE&&window.TV_PROFILE.language==="sq"?"alb":"en";
+ params.set("sub_lang",subtitleLanguage);params.set("autonext","1");params.set("right_click","0");
  if(type==="tv"||type==="series"){
   var season=Number(request.season!==undefined?request.season:item.season),episode=Number(request.episode!==undefined?request.episode:item.episode);
   if(!Number.isInteger(season)||season<1||!Number.isInteger(episode)||episode<1)throw new Error("Zgjidh sezonin dhe episodin përpara riprodhimit.");
