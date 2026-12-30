@@ -62,7 +62,7 @@ jobs:
               "window.KEYS = " + json.dumps({
                   "TMDB_KEY": os.environ["TMDB_API_KEY"],
                   "TMDB_BASE_URL": "https://api.themoviedb.org/3"
-              }) + ";\\n"
+              }) + ";"
           )
           packageinfo = {
               "id": "com.boring.tvhome",
