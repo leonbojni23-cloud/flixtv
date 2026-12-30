@@ -59,8 +59,10 @@ jobs:
           data["largeIcon"] = "assets/icons/flixtv-icon.PNG"
           appinfo_path.write_text(json.dumps(data, indent=2) + "\n")
           (app / "keys.js").write_text(
-              'window.KEYS = { TMDB_KEY: "", TMDB_BASE_URL: '
-              '"https://flixtv-webos-preview-production.up.railway.app/api/tmdb" };\n'
+              "window.KEYS = " + json.dumps({
+                  "TMDB_KEY": os.environ["TMDB_API_KEY"],
+                  "TMDB_BASE_URL": "https://api.themoviedb.org/3"
+              }) + ";\\n"
           )
           packageinfo = {
               "id": "com.boring.tvhome",
