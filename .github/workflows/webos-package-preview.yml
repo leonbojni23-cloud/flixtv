@@ -37,6 +37,8 @@ jobs:
           file /tmp/flixtv-icon.PNG
 
       - name: Assemble webOS package
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
         run: |
           set -euo pipefail
           ROOT="$GITHUB_WORKSPACE/package-root"
@@ -45,9 +47,10 @@ jobs:
           cp -a apps/webos/application/. "$APP/"
           cp /tmp/flixtv-icon.PNG "$APP/assets/icons/flixtv-icon.PNG"
           rm -f "$APP/assets/icons/icon80.png" "$APP/assets/icons/icon130.png"
+          test -n "$TMDB_API_KEY" || { echo "::error::Add TMDB_API_KEY to GitHub Actions secrets."; exit 1; }
           python3 - <<'PY'
           from pathlib import Path
-          import json
+          import json, os
           app = Path("package-root/usr/palm/applications/com.boring.tvhome")
           appinfo_path = app / "appinfo.json"
           data = json.loads(appinfo_path.read_text())
