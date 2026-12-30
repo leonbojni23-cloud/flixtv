@@ -50,7 +50,7 @@ jobs:
               "TMDB_BASE_URL": "https://api.themoviedb.org/3"
           }
           Path("apps/webos/application/keys.js").write_text(
-              "window.KEYS = " + json.dumps(config) + ";\\n"
+              "window.KEYS = " + json.dumps(config) + ";"
           )
           PY
 
