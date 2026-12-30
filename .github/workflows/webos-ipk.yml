@@ -36,6 +36,24 @@ jobs:
           npm install --global @webos-tools/cli@3.2.6
           ares-config --profile tv
 
+      - name: Configure direct TMDB access
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$TMDB_API_KEY" || { echo "::error::Add TMDB_API_KEY to GitHub Actions secrets."; exit 1; }
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          config = {
+              "TMDB_KEY": os.environ["TMDB_API_KEY"],
+              "TMDB_BASE_URL": "https://api.themoviedb.org/3"
+          }
+          Path("apps/webos/application/keys.js").write_text(
+              "window.KEYS = " + json.dumps(config) + ";\\n"
+          )
+          PY
+
       - name: Package IPK
         run: |
           mkdir -p dist
