@@ -416,3 +416,40 @@ h1{font-size:88px;font-weight:900;line-height:1;letter-spacing:-2px;margin-botto
 /* Extend the Featured artwork lower without pushing its title and controls down. */
 .hero:not(.det){height:880px}
 .hero:not(.det) .hin{bottom:200px}
+
+
+/* Featured: let the artwork itself fade away into the live stage colour. */
+.hero:not(.det){height:960px}
+.hero:not(.det) .hin{bottom:280px}
+.hero:not(.det) .bd,
+.hero:not(.det)::after{
+  -webkit-mask-image:linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 48%,
+    rgba(0,0,0,.88) 59%,
+    rgba(0,0,0,.62) 72%,
+    rgba(0,0,0,.28) 87%,
+    transparent 100%
+  );
+  mask-image:linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 48%,
+    rgba(0,0,0,.88) 59%,
+    rgba(0,0,0,.62) 72%,
+    rgba(0,0,0,.28) 87%,
+    transparent 100%
+  );
+  -webkit-mask-size:100% 100%;
+  mask-size:100% 100%;
+}
+.hero:not(.det)::after{
+  background:linear-gradient(
+    90deg,
+    rgba(18,23,33,.82) 0%,
+    rgba(20,27,39,.48) 39%,
+    rgba(23,31,44,.13) 70%,
+    transparent 92%
+  );
+}
