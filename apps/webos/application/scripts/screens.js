@@ -35,10 +35,12 @@ const setFeaturedTint=item=>{
   const apply=rgb=>{
     const stage=document.getElementById('stage');
     if(!stage)return;
-    const r=rgb[0],g=rgb[1],b=rgb[2],soft='rgba('+r+','+g+','+b+',.76)';
+    const r=rgb[0],g=rgb[1],b=rgb[2];
     stage.style.setProperty('--feature-rgb',r+','+g+','+b);
-    // Keep the Featured artwork's sampled hue stronger on the fixed stage layer.
-    stage.style.background='radial-gradient(ellipse 1700px 960px at 73% 55%,'+soft+' 0%,rgba('+r+','+g+','+b+',.48) 46%,transparent 88%),linear-gradient(135deg,rgba('+r+','+g+','+b+',.32),#202a38 78%)';
+    // Reuse the Featured backdrop as a subdued, blurred stage canvas so the
+    // foreground artwork can fade into the same image instead of a flat colour band.
+    stage.style.setProperty('--featured-backdrop','url("'+item.backdrop.replace(/"/g,'%22')+'")');
+    stage.style.background='#141820';
   };
   const cached=FEATURE_TINT_CACHE[item.backdrop];
   if(cached){apply(cached);return}
