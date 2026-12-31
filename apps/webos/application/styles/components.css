@@ -231,3 +231,31 @@ h1{font-size:88px;font-weight:900;line-height:1;letter-spacing:-2px;margin-botto
 
 /* The dynamic Featured palette is painted on the fixed stage beneath this page. */
 #scroll{background:transparent!important}
+
+
+/* Restore the original Featured image fade. No additional colour overlay at its lower edge. */
+.hero::after{
+  background:
+    linear-gradient(90deg,rgba(20,20,20,.92),rgba(20,20,20,.55) 40%,rgba(20,20,20,0) 70%),
+    linear-gradient(0deg,#141414,rgba(20,20,20,0) 30%);
+}
+
+/* Keep the player exit control lower on screen and permanently available. */
+.player-actions{
+  position:absolute!important;
+  left:32px!important;
+  top:104px!important;
+  z-index:2147483000!important;
+  display:block!important;
+  opacity:1!important;
+  visibility:visible!important;
+  pointer-events:auto!important;
+}
+.player-actions .player-back,
+.player-actions .player-back:focus,
+.player-actions .player-back.focus{
+  display:flex!important;
+  opacity:1!important;
+  visibility:visible!important;
+  pointer-events:auto!important;
+}
