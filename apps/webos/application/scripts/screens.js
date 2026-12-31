@@ -24,8 +24,54 @@ const hero=(m,det)=>{m=m||{id:0,title:'FLIXTV',type:'movie',year:'',rating:'',ma
   (det?'<div class="dl"><b>Starring: </b>'+esc((m.cast||[]).join(', '))+'</div><div class="dl"><b>Genres: </b>'+esc((m.genres||[]).join(', '))+'</div>':'')+
   '<div class="btns" data-row><button class="btn f" data-act="play" data-id="'+m.id+'" data-type="'+m.type+'"'+(m.type==='tv'?' data-season="'+season+'" data-episode="1"':'')+'>'+I.play+(progress!=null?'Resume':'Play')+'</button>'+(det?listBtn(m):'<button class="btn f" data-act="open" data-id="'+m.id+'" data-type="'+m.type+'">'+I.info+'More Info</button>')+'</div></div></section>';
 };
-const catalog=(tab,type,only)=>({tab:tab,load:()=>Api.home(type,only),
-  view(d){const pr=Store.progress();return '<div id="scroll">'+hero(d.hero)+d.rows.map(r=>rail(r.title,r.items,(m,i)=>({rank:r.kind==='top10'?i+1:0,prog:r.kind==='cont'?pr[(m.type||'movie')+':'+m.id]:null,ls:r.kind==='cont',play:r.kind==='cont',season:m.season,episode:m.episode,ra:r.title==='Coming Soon'}))).join('')+'</div>'}});
+const setFeaturedTint=item=>{
+  if(!item||!item.backdrop)return;
+  const image=new Image();image.crossOrigin='anonymous';
+  image.onload=()=>{
+    try{
+      const canvas=document.createElement('canvas');canvas.width=1;canvas.height=1;
+      const ctx=canvas.getContext('2d',{willReadFrequently:false});if(!ctx)return;
+      ctx.drawImage(image,0,0,1,1);
+      const px=ctx.getImageData(0,0,1,1).data;
+      const r=Math.round(px[0]*.24),g=Math.round(px[1]*.24),b=Math.round(px[2]*.24);
+      const stage=document.getElementById('stage');
+      if(stage)stage.style.background='radial-gradient(ellipse at 72% 8%,rgba('+r+','+g+','+b+',.9),transparent 58%),#141414';
+    }catch(_){}
+  };
+  image.src=item.backdrop;
+};
+const catalog=(tab,type,only)=>({
+  tab:tab,load:()=>Api.home(type,only),categoryBusy:false,
+  view(d){
+    setFeaturedTint(d.hero);
+    const pr=Store.progress();
+    return '<div id="scroll">'+hero(d.hero)+
+      '<section class="catalog-tools"><button class="btn f" data-act="categories">'+I.search+'Categories</button><div id="catalog-category-panel" class="category-panel" hidden></div></section>'+
+      '<div id="catalog-results">'+d.rows.map(r=>rail(r.title,r.items,(m,i)=>({rank:r.kind==='top10'?i+1:0,prog:r.kind==='cont'?pr[(m.type||'movie')+':'+m.id]:null,ls:r.kind==='cont',play:r.kind==='cont',season:m.season,episode:m.episode,ra:r.title==='Coming Soon'}))).join('')+'</div></div>';
+  },
+  openCategories(){
+    const panel=document.getElementById('catalog-category-panel');if(!panel)return;
+    if(!panel.hidden){panel.hidden=true;return}
+    panel.hidden=false;panel.innerHTML='<div class="category-loading">Loading categories…</div>';
+    Api.genres(type).then(items=>{
+      if(!panel.isConnected||panel.hidden)return;
+      panel.innerHTML='<div class="category-heading">Choose a category</div><div class="category-options" data-row>'+
+        items.map(item=>'<button class="season-btn f" data-act="genre" data-id="'+Number(item.id)+'" data-name="'+esc(item.name)+'">'+esc(item.name)+'</button>').join('')+
+        '<button class="season-btn f" data-act="genre-all">All '+(type==='tv'?'TV Shows':'Movies')+'</button></div>';
+      Nav.rescan();
+    }).catch(()=>{if(panel.isConnected)panel.innerHTML='<div class="category-loading">Could not load categories. Try again.</div>';});
+  },
+  chooseCategory(id,name){
+    const box=document.getElementById('catalog-results');if(!box)return;
+    box.innerHTML='<section class="sec"><h2>Loading '+esc(name)+'</h2></section>';
+    Api.discover(type,id).then(items=>{
+      if(!box.isConnected)return;
+      box.innerHTML=items.length?rail(name,items,()=>({})):'<section class="sec"><h2>No titles found in this category.</h2></section>';
+      Nav.rescan();
+    }).catch(()=>{if(box.isConnected)box.innerHTML='<section class="sec"><h2>Could not load this category. Try again.</h2></section>';});
+  },
+  showAll(){Router.reload();}
+});
 const episodeRail=(season,items)=>rail('Season '+season+' · Episodes',items,m=>({play:true,season:m.season,episode:m.episode,ls:true}));
 
 w.Screens={
@@ -138,7 +184,7 @@ w.Screens={
       const tv=m.type==='tv',season=Number(this.params.season||(this.resumeState&&this.resumeState.season)||m.firstSeasonNumber||1),episode=Number(this.params.episode||(this.resumeState&&this.resumeState.episode)||1);
       this.params.season=season;this.params.episode=episode;
       const path=tv?'/embed/tv/'+m.id+'/'+season+'/'+episode:'/embed/movie/'+m.id;
-      const url='https://bingeapi.st'+path+'?color=e50914&autoplay=1&right_click=0&sub_lang=eng&sub_os=1';
+      const url='https://bingeapi.st'+path+'?color=e50914&autoplay=1&right_click=0&download=0&sub_lang=eng&sub_os=1';
       return '<div class="player"><iframe id="binge-frame" class="player-frame" src="'+url+'" title="'+esc(m.title)+'" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen frameborder="0"></iframe><div class="player-actions" data-row><button class="player-back f" data-act="close" aria-label="Back to FLIXTV" title="Back to FLIXTV"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"/></svg></button></div></div>';},
     mount(){this.frame=document.getElementById('binge-frame');const self=this;this.listener=function(event){
       if(event.origin!=='https://bingeapi.st'&&event.origin!=='https://bingeapi.com')return;
