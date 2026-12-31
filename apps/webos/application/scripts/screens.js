@@ -40,6 +40,7 @@ const setFeaturedTint=item=>{
   };
   image.src=item.backdrop;
 };
+// Categories are rendered as a remote-focusable row above each catalog.
 const catalog=(tab,type,only)=>({
   tab:tab,load:()=>Api.home(type,only),categoryBusy:false,
   view(d){
