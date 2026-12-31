@@ -510,3 +510,38 @@ h1{font-size:88px;font-weight:900;line-height:1;letter-spacing:-2px;margin-botto
   -webkit-mask-image:none;
   mask-image:none;
 }
+
+
+/* Use the same true-transparent Featured blend on movie and series detail heroes. */
+.hero.det{background:transparent}
+.hero.det .bd{
+  -webkit-mask-image:linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 56%,
+    rgba(0,0,0,.94) 66%,
+    rgba(0,0,0,.76) 77%,
+    rgba(0,0,0,.42) 89%,
+    transparent 100%
+  );
+  mask-image:linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 56%,
+    rgba(0,0,0,.94) 66%,
+    rgba(0,0,0,.76) 77%,
+    rgba(0,0,0,.42) 89%,
+    transparent 100%
+  );
+}
+.hero.det::after{
+  background:linear-gradient(
+    90deg,
+    rgba(14,19,28,.88) 0%,
+    rgba(14,19,28,.54) 35%,
+    rgba(14,19,28,.16) 65%,
+    transparent 88%
+  );
+  -webkit-mask-image:none;
+  mask-image:none;
+}
