@@ -111,3 +111,98 @@ h1{font-size:88px;font-weight:900;line-height:1;letter-spacing:-2px;margin-botto
 .category-options{display:flex;flex-wrap:wrap;gap:10px}
 .category-options .season-btn{min-width:0;max-width:none;height:46px;padding:0 18px;font-size:18px}
 .category-loading{font-size:18px;color:#ccc}
+
+
+/* Unified FLIXTV control language: clean glass surfaces, restrained highlights. */
+.btn,.season-btn,.tab,.ico,.av,.profile-key,.key,.player-back{
+  border:1px solid rgba(255,255,255,.16);
+  border-radius:14px;
+  background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.055));
+  color:#f6f7fa;
+  box-shadow:0 7px 22px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.09);
+}
+.btn{height:68px;padding:0 32px;border-radius:16px;font-size:27px;font-weight:700}
+.btn svg{width:29px;height:29px}
+.btn.primary{border-color:rgba(255,255,255,.24);background:linear-gradient(145deg,#ed3443,#b90c1b);color:#fff}
+.btn.focus,.season-btn.focus,.tab.focus,.ico.focus,.av.focus,.profile-key.focus,.key.focus,.player-back.focus{
+  border-color:rgba(255,255,255,.92);
+  background:linear-gradient(145deg,rgba(255,255,255,.27),rgba(255,255,255,.13));
+  color:#fff;
+  outline:3px solid rgba(255,255,255,.23);
+  outline-offset:3px;
+  box-shadow:0 0 0 1px rgba(255,255,255,.12),0 10px 28px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.18);
+}
+.btn.primary.focus{background:linear-gradient(145deg,#fff,#e8e9ec);color:#111}
+.tab{height:56px;padding:0 23px;margin-right:8px;border-bottom:0;border-radius:999px;font-size:24px}
+.tab.on{border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.13);color:#fff}
+.ico{width:58px;height:58px;border-radius:50%;border-bottom:1px solid rgba(255,255,255,.16)}
+.av{border-radius:50%}
+.season-btn{height:58px;min-width:150px;padding:0 23px;border-radius:13px;font-size:21px}
+.season-btn.selected{border-color:rgba(255,255,255,.8);background:rgba(255,255,255,.92);color:#111}
+.key,.profile-key{border-radius:12px}
+.player-back{border-radius:50%}
+
+/* Larger, calmer poster geometry for a 1920x1080 TV canvas. */
+.card{width:280px;height:420px;margin-right:24px}
+.card.ls{width:450px;height:253px}
+.poster{border-radius:16px;box-shadow:0 14px 34px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.08)}
+.poster::after{border-radius:16px}
+.card::before{inset:-9px;border-radius:20px;border:2px solid rgba(255,255,255,.92);box-shadow:0 0 0 2px rgba(255,255,255,.10),0 10px 28px rgba(0,0,0,.44)}
+.card.focus .poster{box-shadow:0 18px 42px rgba(0,0,0,.48),0 0 0 1px rgba(255,255,255,.18)}
+.cap{padding:16px 16px 18px;border-radius:0 0 16px 16px}
+.pt{font-size:24px;line-height:1.18}
+.pm{font-size:18px}
+.pl{width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+.pl svg{width:34px;height:34px;margin:13px 0 0 15px}
+.t10{width:390px}.t10 .poster{left:110px;width:280px}
+
+/* Categories live only on Movies and TV Shows, in a dedicated TV-friendly chooser. */
+.catalog-tools{position:relative;z-index:5;padding:18px 80px 8px}
+.catalog-filter-trigger{
+  display:inline-flex;align-items:center;gap:14px;min-width:250px;height:60px;padding:0 22px;
+  border:1px solid rgba(255,255,255,.22);border-radius:16px;
+  background:linear-gradient(145deg,rgba(255,255,255,.15),rgba(255,255,255,.055));
+  color:#f5f6f8;font-size:22px;font-weight:700;letter-spacing:.1px;
+  box-shadow:0 8px 24px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.1);
+}
+.filter-mark{display:grid;place-items:center;width:31px;height:31px;border-radius:10px;background:rgba(255,255,255,.12);font-size:25px;line-height:1}
+.filter-chevron{margin-left:auto;color:rgba(255,255,255,.62);font-size:26px}
+.catalog-filter-trigger.is-filtered{border-color:rgba(255,255,255,.42);background:linear-gradient(145deg,rgba(255,255,255,.2),rgba(255,255,255,.08))}
+.catalog-filter-trigger.focus{border-color:#fff;outline:3px solid rgba(255,255,255,.22);outline-offset:3px;background:rgba(255,255,255,.2)}
+#category-overlay-root{position:absolute;inset:0;z-index:100;pointer-events:none}
+.category-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:45px;background:rgba(3,5,10,.82);pointer-events:auto}
+.category-dialog{
+  width:1580px;max-height:900px;padding:38px 42px 42px;overflow:hidden;
+  border:1px solid rgba(255,255,255,.17);border-radius:26px;
+  background:linear-gradient(145deg,rgba(30,35,46,.98),rgba(14,17,24,.99));
+  box-shadow:0 28px 90px rgba(0,0,0,.56),inset 0 1px 0 rgba(255,255,255,.08);
+}
+.category-dialog-top{display:flex;align-items:center;justify-content:space-between;gap:25px;margin-bottom:26px}
+.category-eyebrow{display:block;margin-bottom:8px;color:rgba(255,255,255,.52);font-size:14px;font-weight:800;letter-spacing:4px}
+.category-dialog-top h2{font-size:36px;line-height:1.1;font-weight:800;color:#fff}
+.category-dialog-top p{margin-top:8px;color:rgba(255,255,255,.58);font-size:19px}
+.category-close-row{display:flex;align-items:center}
+.category-close{display:flex;align-items:center;gap:18px;height:58px;padding:0 21px;border:1px solid rgba(255,255,255,.2);border-radius:15px;background:rgba(255,255,255,.07);color:#fff;font-size:20px;font-weight:700}
+.category-close b{font-size:27px;font-weight:400;color:rgba(255,255,255,.7)}
+.category-close.focus{border-color:#fff;background:rgba(255,255,255,.18);outline:3px solid rgba(255,255,255,.2);outline-offset:3px}
+.category-grid{display:flex;flex-direction:column;gap:14px}
+.category-option-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.category-option{
+  min-width:0;height:112px;padding:15px 19px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+  border:1px solid rgba(255,255,255,.12);border-radius:17px;
+  background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.035));
+  color:#fff;text-align:left;box-shadow:0 7px 18px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.07);
+}
+.category-option-kicker{margin-bottom:7px;color:rgba(255,255,255,.42);font-size:11px;font-weight:800;letter-spacing:2.4px}
+.category-option strong{font-size:22px;line-height:1.15;font-weight:750}
+.category-option small{margin-top:6px;color:rgba(255,255,255,.48);font-size:14px;line-height:1.1}
+.category-option.category-all{border-color:rgba(255,255,255,.26);background:linear-gradient(145deg,rgba(255,255,255,.2),rgba(255,255,255,.075))}
+.category-option.focus{border-color:#fff;background:linear-gradient(145deg,rgba(255,255,255,.24),rgba(255,255,255,.11));outline:3px solid rgba(255,255,255,.22);outline-offset:2px;box-shadow:0 9px 24px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.15)}
+.category-loading{padding:30px 0;color:rgba(255,255,255,.68);font-size:20px}
+.category-results-loading{min-height:110px}
+#catalog-results{position:relative;z-index:1}
+#scroll{background-color:#101116}
+.hero::after{
+  background:linear-gradient(90deg,rgba(20,20,20,.92),rgba(20,20,20,.55) 40%,rgba(20,20,20,0) 70%),
+    linear-gradient(0deg,rgba(var(--feature-rgb,20,20,20),.48),rgba(var(--feature-rgb,20,20,20),0) 34%);
+}
