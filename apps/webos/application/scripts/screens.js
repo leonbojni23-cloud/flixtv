@@ -86,6 +86,25 @@ const renderCatalogRows=(rows,pr)=>{
     ra:r.title==='Coming Soon'
   }))).join('');
 };
+const pickDistinct=(sources,count,seen)=>{
+  const output=[];let pageIndex=0,hasMore=true;
+  while(output.length<count&&hasMore){
+    hasMore=false;
+    for(let s=0;s<sources.length;s++){
+      const items=sources[s]||[];
+      if(pageIndex>=items.length)continue;
+      hasMore=true;
+      const item=items[pageIndex];
+      if(!item||item.id==null)continue;
+      const key=(item.type||'movie')+':'+item.id;
+      if(seen[key])continue;
+      seen[key]=true;output.push(item);
+      if(output.length>=count)break;
+    }
+    pageIndex++;
+  }
+  return output;
+};
 const catalog=(tab,type,only)=>({
   tab:tab,load:()=>Api.home(type,only),categoryOpen:false,categoryFocus:null,selectedGenre:null,genreItems:[],defaultRows:[],
   view(d){
@@ -147,17 +166,35 @@ const catalog=(tab,type,only)=>({
     const genreList=this.genreItems||[];
     const partnerIds=((CATEGORY_COMBOS[type]||{})[Number(id)]||((type==='tv')?[18,9648,10765]:[28,12,18])).slice(0,3);
     const partners=partnerIds.map(partnerId=>genreList.find(item=>Number(item.id)===Number(partnerId))).filter(Boolean);
-    const requests=[Api.discover(type,id).then(items=>({title:name,items:items})).catch(()=>({title:name,items:[]}))];
-    partners.forEach(partner=>{
-      requests.push(Api.discover(type,id,partner.id).then(items=>({
-        title:name+' + '+partner.name,items:items
-      })).catch(()=>({title:name+' + '+partner.name,items:[]})));
+    const newestSort=type==='tv'?'first_air_date.desc':'primary_release_date.desc';
+    const minimumVotes=type==='tv'?40:100;
+    const basePlans=[
+      {sortBy:'popularity.desc',page:1},
+      {sortBy:'vote_average.desc',page:1,voteCountGte:minimumVotes},
+      {sortBy:newestSort,page:1}
+    ];
+    const requests=[
+      Promise.all(basePlans.map(plan=>Api.discover(type,id,0,plan).catch(()=>[])))
+        .then(sources=>({title:name,sources:sources}))
+    ];
+    const partnerPlans=[
+      {sortBy:'popularity.desc',page:2},
+      {sortBy:'vote_average.desc',page:1,voteCountGte:type==='tv'?20:40},
+      {sortBy:newestSort,page:1}
+    ];
+    partners.forEach((partner,index)=>{
+      const plan=partnerPlans[index]||{sortBy:'popularity.desc',page:index+1};
+      requests.push(Api.discover(type,id,partner.id,plan).then(items=>({
+        title:name+' + '+partner.name,sources:[items]
+      })).catch(()=>({title:name+' + '+partner.name,sources:[[]]})));
     });
     Promise.all(requests).then(groups=>{
       if(!box.isConnected)return;
-      const rows=groups.filter(group=>group.items&&group.items.length).map(group=>({
-        title:group.title,items:group.items.slice(0,16)
-      }));
+      const seenAcrossRows=Object.create(null);
+      const rows=groups.map(group=>({
+        title:group.title,
+        items:pickDistinct(group.sources,16,seenAcrossRows)
+      })).filter(group=>group.items.length);
       PEND={};RID=0;
       box.innerHTML=rows.length?rows.map(group=>rail(group.title,group.items,()=>({}))).join(''):
         '<section class="sec"><h2>No titles found in this category.</h2></section>';
