@@ -22,6 +22,7 @@ const App={
       case'profile-cancel':Screens.profiles.cancel();break;
       case'season':Screens.details.selectSeason(d.season);break;
       case'categories':if(Screens[Router.cur.name]&&Screens[Router.cur.name].openCategories)Screens[Router.cur.name].openCategories();break;
+      case'close-categories':if(Screens[Router.cur.name]&&Screens[Router.cur.name].closeCategories)Screens[Router.cur.name].closeCategories();break;
       case'genre':if(Screens[Router.cur.name]&&Screens[Router.cur.name].chooseCategory)Screens[Router.cur.name].chooseCategory(+d.id,d.name||'Category');break;
       case'genre-all':if(Screens[Router.cur.name]&&Screens[Router.cur.name].showAll)Screens[Router.cur.name].showAll();break;
       case'list':el.innerHTML=Store.toggleList(+d.id,d.type||'movie')?Icons.check+'In My List':Icons.plus+'My List';break;
