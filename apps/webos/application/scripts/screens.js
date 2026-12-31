@@ -30,12 +30,11 @@ const setFeaturedTint=item=>{
   const apply=rgb=>{
     const scroll=document.getElementById('scroll'),stage=document.getElementById('stage');
     if(!scroll)return;
-    const r=rgb[0],g=rgb[1],b=rgb[2],soft='rgba('+r+','+g+','+b+',.42)';
+    const r=rgb[0],g=rgb[1],b=rgb[2],soft='rgba('+r+','+g+','+b+',.62)';
     scroll.style.setProperty('--feature-rgb',r+','+g+','+b);
-    // Keep the strongest colour bloom behind the first poster rows, then
-    // carry a subtle tint down the catalogue without any animation loop.
-    scroll.style.background='radial-gradient(ellipse 1400px 700px at 74% 930px,'+soft+' 0%,rgba('+r+','+g+','+b+',.18) 42%,transparent 78%),linear-gradient(180deg,rgba('+r+','+g+','+b+',.09) 0%,rgba('+r+','+g+','+b+',.14) 55%,rgba('+r+','+g+','+b+',.19) 100%),#101116';
-    if(stage)stage.style.background='#101116';
+    // Static gradients only: the Featured colour remains visible beneath every row.
+    scroll.style.background='radial-gradient(ellipse 1500px 760px at 74% 900px,'+soft+' 0%,rgba('+r+','+g+','+b+',.28) 42%,transparent 78%),linear-gradient(180deg,rgba('+r+','+g+','+b+',.14) 0%,rgba('+r+','+g+','+b+',.20) 56%,rgba('+r+','+g+','+b+',.24) 100%),#171d27';
+    if(stage)stage.style.background='#171d27';
   };
   const cached=FEATURE_TINT_CACHE[item.backdrop];
   if(cached){apply(cached);return}
@@ -48,7 +47,7 @@ const setFeaturedTint=item=>{
       ctx.drawImage(image,(image.width-sw)/2,(image.height-sh)/2,sw,sh,0,0,3,3);
       const pixels=ctx.getImageData(0,0,3,3).data;let r=0,g=0,b=0;
       for(let i=0;i<pixels.length;i+=4){r+=pixels[i];g+=pixels[i+1];b+=pixels[i+2]}
-      const rgb=[Math.round(r/9*.36),Math.round(g/9*.36),Math.round(b/9*.36)];
+      const rgb=[Math.round(r/9*.48),Math.round(g/9*.48),Math.round(b/9*.48)];
       FEATURE_TINT_CACHE[item.backdrop]=rgb;apply(rgb);
     }catch(_){}
   };
@@ -56,6 +55,22 @@ const setFeaturedTint=item=>{
   // Use a small cached TMDB rendition for sampling; the TV never downloads
   // another full-size backdrop just to pick its background colour.
   image.src=item.backdrop.replace('/w1280/','/w300/');
+};
+const CATEGORY_COMBOS={
+  movie:{
+    28:[12,80,53],12:[28,14,878],16:[35,10751,12],35:[28,10749,10751],
+    80:[28,53,18],99:[18,36,10752],18:[80,10749,36],10751:[16,35,12],
+    14:[12,28,878],36:[18,10752,99],27:[53,9648,14],10402:[18,10749,35],
+    9648:[53,27,80],10749:[35,18,10402],878:[12,14,28],53:[80,9648,28],
+    10752:[28,36,18],37:[12,28,18],10770:[18,10751,35]
+  },
+  tv:{
+    10759:[80,10765,18],16:[35,10751,10765],35:[18,10751,10765],
+    80:[18,9648,10759],99:[36,10768,18],18:[80,9648,10765],
+    10751:[16,10762,35],10762:[16,10751,35],9648:[80,18,10765],
+    10763:[10768,99,18],10764:[10767,10768,99],10765:[10759,9648,18],
+    10766:[18,10767,35],10767:[35,10764,10768],10768:[10759,18,10763]
+  }
 };
 const renderCatalogRows=(rows,pr)=>{
   return (rows||[]).map(r=>rail(r.title,r.items,(m,i)=>({
@@ -66,7 +81,7 @@ const renderCatalogRows=(rows,pr)=>{
   }))).join('');
 };
 const catalog=(tab,type,only)=>({
-  tab:tab,load:()=>Api.home(type,only),categoryOpen:false,categoryFocus:null,selectedGenre:null,defaultRows:[],
+  tab:tab,load:()=>Api.home(type,only),categoryOpen:false,categoryFocus:null,selectedGenre:null,genreItems:[],defaultRows:[],
   view(d){
     setFeaturedTint(d.hero);
     const pr=Store.progress();this.defaultRows=d.rows||[];
@@ -89,6 +104,7 @@ const catalog=(tab,type,only)=>({
     Api.genres(type).then(items=>{
       if(!this.categoryOpen||!root.isConnected)return;
       if(!items.length){const loading=root.querySelector('.category-loading');if(loading)loading.textContent='No categories are available right now.';return}
+      this.genreItems=items;
       const allLabel=type==='tv'?'All TV Shows':'All Movies';
       let rows='<div class="category-option-row" data-row><button class="category-option f category-all" data-act="genre-all"><span class="category-option-kicker">SHOW EVERYTHING</span><strong>'+allLabel+'</strong><small>Clear category filter</small></button>'+
         items.slice(0,4).map(item=>'<button class="category-option f" data-act="genre" data-id="'+Number(item.id)+'" data-name="'+esc(item.name)+'"><span class="category-option-kicker">GENRE</span><strong>'+esc(item.name)+'</strong><small>Browse '+esc(type==='tv'?'series':'movies')+'</small></button>').join('')+'</div>';
@@ -120,11 +136,28 @@ const catalog=(tab,type,only)=>({
     const trigger=document.querySelector('.catalog-filter-trigger');
     if(trigger){const label=trigger.querySelector('.filter-label');if(label)label.textContent=name;trigger.classList.add('is-filtered')}
     const box=document.getElementById('catalog-results');if(!box)return;
-    box.innerHTML='<section class="sec category-results-loading"><h2>Loading '+esc(name)+'…</h2></section>';
-    Api.discover(type,id).then(items=>{
+    PEND={};RID=0;
+    box.innerHTML='<section class="sec category-results-loading"><h2>Loading '+esc(name)+' collections…</h2></section>';
+    const genreList=this.genreItems||[];
+    const partnerIds=((CATEGORY_COMBOS[type]||{})[Number(id)]||((type==='tv')?[18,9648,10765]:[28,12,18])).slice(0,3);
+    const partners=partnerIds.map(partnerId=>genreList.find(item=>Number(item.id)===Number(partnerId))).filter(Boolean);
+    const requests=[Api.discover(type,id).then(items=>({title:name,items:items})).catch(()=>({title:name,items:[]}))];
+    partners.forEach(partner=>{
+      requests.push(Api.discover(type,id,partner.id).then(items=>({
+        title:name+' + '+partner.name,items:items
+      })).catch(()=>({title:name+' + '+partner.name,items:[]})));
+    });
+    Promise.all(requests).then(groups=>{
       if(!box.isConnected)return;
-      box.innerHTML=items.length?rail(name,items,()=>({})):'<section class="sec"><h2>No titles found in this category.</h2></section>';
+      const rows=groups.filter(group=>group.items&&group.items.length).map(group=>({
+        title:group.title,items:group.items.slice(0,16)
+      }));
+      PEND={};RID=0;
+      box.innerHTML=rows.length?rows.map(group=>rail(group.title,group.items,()=>({}))).join(''):
+        '<section class="sec"><h2>No titles found in this category.</h2></section>';
       Nav.rescan();
+      const first=Nav.rows.findIndex(row=>row.items.some(el=>el.classList.contains('card')));
+      if(first>=0)Nav.set(first,0,true);
     }).catch(()=>{
       if(box.isConnected)box.innerHTML='<section class="sec"><h2>Could not load this category. Try again.</h2></section>';
       Nav.rescan();
