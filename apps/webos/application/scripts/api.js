@@ -76,12 +76,19 @@
   function take(items, count) { return (items || []).slice(0, count); }
   function progressKey(item) { return item.type + ":" + item.id; }
 
+  var GENRE_CACHE = {};
   var Api = {
     fromTMDB: mapTitle,
     genres: function (type) {
-      return request(type === "tv" ? "genre/tv/list" : "genre/movie/list").then(function (data) {
+      var key = type === "tv" ? "tv" : "movie";
+      if (GENRE_CACHE[key]) return GENRE_CACHE[key];
+      GENRE_CACHE[key] = request(key === "tv" ? "genre/tv/list" : "genre/movie/list").then(function (data) {
         return Array.isArray(data.genres) ? data.genres : [];
+      }).catch(function (error) {
+        delete GENRE_CACHE[key];
+        throw error;
       });
+      return GENRE_CACHE[key];
     },
     discover: function (type, genreId) {
       var media = type === "tv" ? "tv" : "movie";
