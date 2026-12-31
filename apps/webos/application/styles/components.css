@@ -453,3 +453,60 @@ h1{font-size:88px;font-weight:900;line-height:1;letter-spacing:-2px;margin-botto
     transparent 92%
   );
 }
+
+
+/* Featured artwork: real transparency over a matching, softened backdrop. */
+#stage{isolation:isolate;background:#141820!important}
+#stage::before{
+  content:"";
+  position:absolute;
+  inset:-48px;
+  z-index:0;
+  pointer-events:none;
+  background-image:
+    linear-gradient(180deg,rgba(10,14,21,.58),rgba(10,14,21,.76)),
+    var(--featured-backdrop);
+  background-position:center center;
+  background-size:cover;
+  background-repeat:no-repeat;
+  filter:blur(34px) saturate(1.08);
+  transform:scale(1.08);
+}
+#app{z-index:1}
+#hdr{z-index:10}
+
+/* Give the Featured image more vertical room while keeping its text anchored. */
+.hero:not(.det){height:1020px}
+.hero:not(.det) .hin{bottom:340px}
+.hero:not(.det){background:transparent}
+.hero:not(.det) .bd{
+  -webkit-mask-image:linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 56%,
+    rgba(0,0,0,.94) 66%,
+    rgba(0,0,0,.76) 77%,
+    rgba(0,0,0,.42) 89%,
+    transparent 100%
+  );
+  mask-image:linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 56%,
+    rgba(0,0,0,.94) 66%,
+    rgba(0,0,0,.76) 77%,
+    rgba(0,0,0,.42) 89%,
+    transparent 100%
+  );
+}
+.hero:not(.det)::after{
+  background:linear-gradient(
+    90deg,
+    rgba(14,19,28,.88) 0%,
+    rgba(14,19,28,.54) 35%,
+    rgba(14,19,28,.16) 65%,
+    transparent 88%
+  );
+  -webkit-mask-image:none;
+  mask-image:none;
+}
