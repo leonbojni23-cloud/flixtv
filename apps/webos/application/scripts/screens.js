@@ -46,7 +46,7 @@ const catalog=(tab,type,only)=>({
     setFeaturedTint(d.hero);
     const pr=Store.progress();
     return '<div id="scroll">'+hero(d.hero)+
-      '<section class="catalog-tools"><button class="btn f" data-act="categories">'+I.search+'Categories</button><div id="catalog-category-panel" class="category-panel" hidden></div></section>'+
+      '<section class="catalog-tools" data-row><button class="btn f" data-act="categories">'+I.search+'Categories</button><div id="catalog-category-panel" class="category-panel" hidden></div></section>'+
       '<div id="catalog-results">'+d.rows.map(r=>rail(r.title,r.items,(m,i)=>({rank:r.kind==='top10'?i+1:0,prog:r.kind==='cont'?pr[(m.type||'movie')+':'+m.id]:null,ls:r.kind==='cont',play:r.kind==='cont',season:m.season,episode:m.episode,ra:r.title==='Coming Soon'}))).join('')+'</div></div>';
   },
   openCategories(){
