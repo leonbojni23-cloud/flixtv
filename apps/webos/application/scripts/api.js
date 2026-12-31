@@ -78,6 +78,22 @@
 
   var Api = {
     fromTMDB: mapTitle,
+    genres: function (type) {
+      return request(type === "tv" ? "genre/tv/list" : "genre/movie/list").then(function (data) {
+        return resultList(data);
+      });
+    },
+    discover: function (type, genreId) {
+      var media = type === "tv" ? "tv" : "movie";
+      return request("discover/" + media, {
+        with_genres: Number(genreId),
+        sort_by: "popularity.desc",
+        page: 1,
+        include_adult: false
+      }).then(function (data) {
+        return mapped(data, media);
+      });
+    },
     home: function (type, only) {
       var calls;
       if (type === "movie") {
