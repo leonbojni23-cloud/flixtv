@@ -28,13 +28,12 @@ const FEATURE_TINT_CACHE={};
 const setFeaturedTint=item=>{
   if(!item||!item.backdrop)return;
   const apply=rgb=>{
-    const scroll=document.getElementById('scroll'),stage=document.getElementById('stage');
-    if(!scroll||!stage)return;
+    const stage=document.getElementById('stage');
+    if(!stage)return;
     const r=rgb[0],g=rgb[1],b=rgb[2],soft='rgba('+r+','+g+','+b+',.62)';
-    scroll.style.setProperty('--feature-rgb',r+','+g+','+b);
+    stage.style.setProperty('--feature-rgb',r+','+g+','+b);
     // The color wash stays on the fixed screen layer, so it does not move with page scrolling.
     stage.style.background='radial-gradient(ellipse 1600px 900px at 74% 56%,'+soft+' 0%,rgba('+r+','+g+','+b+',.30) 44%,transparent 86%),linear-gradient(135deg,rgba('+r+','+g+','+b+',.16),#171d27 72%)';
-    scroll.style.background='transparent';
   };
   const cached=FEATURE_TINT_CACHE[item.backdrop];
   if(cached){apply(cached);return}
