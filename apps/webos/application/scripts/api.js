@@ -80,7 +80,7 @@
     fromTMDB: mapTitle,
     genres: function (type) {
       return request(type === "tv" ? "genre/tv/list" : "genre/movie/list").then(function (data) {
-        return resultList(data);
+        return Array.isArray(data.genres) ? data.genres : [];
       });
     },
     discover: function (type, genreId) {
