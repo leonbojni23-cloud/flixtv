@@ -78,6 +78,8 @@
 
   var GENRE_CACHE = {};
   var DISCOVER_CACHE = {};
+  var DISCOVER_CACHE_KEYS = [];
+  var DISCOVER_CACHE_LIMIT = 8;
   var Api = {
     fromTMDB: mapTitle,
     genres: function (type) {
@@ -98,6 +100,11 @@
       var genreKey = second > 0 ? first + "," + second : String(first);
       var cacheKey = media + ":" + genreKey;
       if (DISCOVER_CACHE[cacheKey]) return DISCOVER_CACHE[cacheKey];
+      DISCOVER_CACHE_KEYS.push(cacheKey);
+      if (DISCOVER_CACHE_KEYS.length > DISCOVER_CACHE_LIMIT) {
+        var oldest = DISCOVER_CACHE_KEYS.shift();
+        delete DISCOVER_CACHE[oldest];
+      }
       DISCOVER_CACHE[cacheKey] = request("discover/" + media, {
         with_genres: genreKey,
         sort_by: "popularity.desc",
@@ -107,6 +114,8 @@
         return mapped(data, media);
       }).catch(function (error) {
         delete DISCOVER_CACHE[cacheKey];
+        var failedAt = DISCOVER_CACHE_KEYS.indexOf(cacheKey);
+        if (failedAt >= 0) DISCOVER_CACHE_KEYS.splice(failedAt, 1);
         throw error;
       });
       return DISCOVER_CACHE[cacheKey];
