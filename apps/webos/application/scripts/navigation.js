@@ -62,7 +62,7 @@ const Nav={rows:[],r:0,c:0,x:0,el:null,sc:null,hdr:null,
   },
   scrollToRow(row){
     const sc=this.sc,sec=row&&row.el&&row.el.closest('section');
-    if(!sc||sc.hasAttribute('data-fixed')||!sec||!sc.contains(sec))return;
+    if(!sc||sc.hasAttribute('data-fixed')||!sec||sec.classList.contains('hero')||!sc.contains(sec))return;
     const rect=sec.getBoundingClientRect();
     const targetTop=164;
     const current=Number(sc.dataset.navY||0);
