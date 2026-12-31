@@ -17,10 +17,15 @@ const hero=(m,det)=>{m=m||{id:0,title:'FLIXTV',type:'movie',year:'',rating:'',ma
   const progressKey=(m.type||'movie')+':'+m.id;
   const progress=det?Store.progress()[progressKey]:null;
   const season=Number(m.firstSeasonNumber||1);
+  const description=String(m.desc||'');
+  const descriptionIsLong=det&&description.trim().length>190;
+  const descriptionMarkup=det
+    ? '<div class="detail-description'+(descriptionIsLong?' has-more':'')+'"><p class="detail-copy">'+esc(description)+'</p>'+(descriptionIsLong?'<div class="description-more-row" data-row><button class="description-more f" data-act="description-toggle" aria-expanded="false">More</button></div>':'')+'</div>'
+    : '<p>'+esc(description)+'</p>';
   return '<section class="hero'+(det?' det':'')+'"><div class="bd" style="'+(m.backdrop?'background:#000 url('+m.backdrop+') center/cover':'background:#17171b')+'"></div>'+(det?'':'<div class="mat">'+esc(m.rating)+'</div>')+
   '<div class="hin"><div class="lab"><b>F</b>'+(m.type==='tv'?'SERIES':'FILM')+'</div><h1>'+esc(m.title)+'</h1>'+
   (det?'':'<div class="t10b"><i>TOP<br>10</i>Trending '+(m.type==='tv'?'TV Shows':'Movies')+'</div>')+
-  '<div class="meta"><span class="match">'+m.match+'% Match</span><span>'+esc(m.year)+'</span><span class="tag">'+esc(m.rating)+'</span><span>'+esc(m.len)+'</span><span class="tag">HD</span></div><p>'+esc(m.desc)+'</p>'+
+  '<div class="meta"><span class="match">'+m.match+'% Match</span><span>'+esc(m.year)+'</span><span class="tag">'+esc(m.rating)+'</span><span>'+esc(m.len)+'</span><span class="tag">HD</span></div>'+descriptionMarkup+
   (det?'<div class="dl"><b>Starring: </b>'+esc((m.cast||[]).join(', '))+'</div><div class="dl"><b>Genres: </b>'+esc((m.genres||[]).join(', '))+'</div>':'')+
   '<div class="btns" data-row><button class="btn f" data-act="play" data-id="'+m.id+'" data-type="'+m.type+'"'+(m.type==='tv'?' data-season="'+season+'" data-episode="1"':'')+'>'+I.play+(progress!=null?'Resume':'Play')+'</button>'+(det?listBtn(m):'<button class="btn f" data-act="open" data-id="'+m.id+'" data-type="'+m.type+'">'+I.info+'More Info</button>')+'</div></div></section>';
 };
@@ -30,10 +35,10 @@ const setFeaturedTint=item=>{
   const apply=rgb=>{
     const stage=document.getElementById('stage');
     if(!stage)return;
-    const r=rgb[0],g=rgb[1],b=rgb[2],soft='rgba('+r+','+g+','+b+',.62)';
+    const r=rgb[0],g=rgb[1],b=rgb[2],soft='rgba('+r+','+g+','+b+',.76)';
     stage.style.setProperty('--feature-rgb',r+','+g+','+b);
-    // The color wash stays on the fixed screen layer, so it does not move with page scrolling.
-    stage.style.background='radial-gradient(ellipse 1600px 900px at 74% 56%,'+soft+' 0%,rgba('+r+','+g+','+b+',.30) 44%,transparent 86%),linear-gradient(135deg,rgba('+r+','+g+','+b+',.20),#202a38 72%)';
+    // Keep the Featured artwork's sampled hue stronger on the fixed stage layer.
+    stage.style.background='radial-gradient(ellipse 1700px 960px at 73% 55%,'+soft+' 0%,rgba('+r+','+g+','+b+',.48) 46%,transparent 88%),linear-gradient(135deg,rgba('+r+','+g+','+b+',.32),#202a38 78%)';
   };
   const cached=FEATURE_TINT_CACHE[item.backdrop];
   if(cached){apply(cached);return}
@@ -46,7 +51,7 @@ const setFeaturedTint=item=>{
       ctx.drawImage(image,(image.width-sw)/2,(image.height-sh)/2,sw,sh,0,0,3,3);
       const pixels=ctx.getImageData(0,0,3,3).data;let r=0,g=0,b=0;
       for(let i=0;i<pixels.length;i+=4){r+=pixels[i];g+=pixels[i+1];b+=pixels[i+2]}
-      const rgb=[Math.round(r/9*.48),Math.round(g/9*.48),Math.round(b/9*.48)];
+      const rgb=[Math.round(r/9*.62),Math.round(g/9*.62),Math.round(b/9*.62)];
       FEATURE_TINT_CACHE[item.backdrop]=rgb;apply(rgb);
     }catch(_){}
   };
@@ -231,6 +236,15 @@ w.Screens={
       return h+'</div>'}},
   details:{
     tab:null,detail:null,seasonToken:0,
+    toggleDescription(){
+      const box=document.querySelector('.detail-description');
+      const button=document.querySelector('.description-more');
+      if(!box||!button)return;
+      const expanded=box.classList.toggle('expanded');
+      button.textContent=expanded?'Less':'More';
+      button.setAttribute('aria-expanded',String(expanded));
+      Nav.rescan();
+    },
     load(p){
       this.seasonToken++;this.detail=null;
       return Api.get(p.id,p.type).then(title=>{
