@@ -24,62 +24,115 @@ const hero=(m,det)=>{m=m||{id:0,title:'FLIXTV',type:'movie',year:'',rating:'',ma
   (det?'<div class="dl"><b>Starring: </b>'+esc((m.cast||[]).join(', '))+'</div><div class="dl"><b>Genres: </b>'+esc((m.genres||[]).join(', '))+'</div>':'')+
   '<div class="btns" data-row><button class="btn f" data-act="play" data-id="'+m.id+'" data-type="'+m.type+'"'+(m.type==='tv'?' data-season="'+season+'" data-episode="1"':'')+'>'+I.play+(progress!=null?'Resume':'Play')+'</button>'+(det?listBtn(m):'<button class="btn f" data-act="open" data-id="'+m.id+'" data-type="'+m.type+'">'+I.info+'More Info</button>')+'</div></div></section>';
 };
+const FEATURE_TINT_CACHE={};
 const setFeaturedTint=item=>{
-  if(!item||!item.backdrop)return;
+  const scroll=document.getElementById('scroll'),stage=document.getElementById('stage');
+  if(!scroll||!item||!item.backdrop)return;
+  const apply=rgb=>{
+    const r=rgb[0],g=rgb[1],b=rgb[2],soft='rgba('+r+','+g+','+b+',.42)';
+    scroll.style.setProperty('--feature-rgb',r+','+g+','+b);
+    scroll.style.background='radial-gradient(ellipse at 76% 48%,'+soft+' 0%,rgba('+r+','+g+','+b+',.20) 34%,transparent 72%),linear-gradient(180deg,#141414 0%,rgba('+r+','+g+','+b+',.12) 62%,#101116 100%)';
+    if(stage)stage.style.background='#101116';
+  };
+  const cached=FEATURE_TINT_CACHE[item.backdrop];
+  if(cached){apply(cached);return}
   const image=new Image();image.crossOrigin='anonymous';
   image.onload=()=>{
     try{
-      // Sample a tiny center patch once per featured title, not on every frame.
-      const canvas=document.createElement('canvas');canvas.width=4;canvas.height=4;
+      const canvas=document.createElement('canvas');canvas.width=3;canvas.height=3;
       const ctx=canvas.getContext('2d');if(!ctx)return;
-      const sw=Math.max(1,image.width*.18),sh=Math.max(1,image.height*.18);
-      ctx.drawImage(image,(image.width-sw)/2,(image.height-sh)/2,sw,sh,0,0,4,4);
-      const pixels=ctx.getImageData(0,0,4,4).data;let r=0,g=0,b=0;
-      for(let i=0;i<pixels.length;i+=4){r+=pixels[i];g+=pixels[i+1];b+=pixels[i+2];}
-      r=Math.round(r/16*.34);g=Math.round(g/16*.34);b=Math.round(b/16*.34);
-      const tint='rgba('+r+','+g+','+b+',.88)';
-      const stage=document.getElementById('stage');
-      const scroll=document.getElementById('scroll');
-      const gradient='radial-gradient(ellipse at 76% 10%,'+tint+' 0%,rgba('+r+','+g+','+b+',.32) 36%,transparent 72%),#141414';
-      if(stage)stage.style.background=gradient;
-      if(scroll)scroll.style.background='linear-gradient(180deg,transparent 0%,rgba('+r+','+g+','+b+',.16) 48%,rgba('+r+','+g+','+b+',.24) 100%)';
+      const sw=Math.max(1,image.width*.22),sh=Math.max(1,image.height*.22);
+      ctx.drawImage(image,(image.width-sw)/2,(image.height-sh)/2,sw,sh,0,0,3,3);
+      const pixels=ctx.getImageData(0,0,3,3).data;let r=0,g=0,b=0;
+      for(let i=0;i<pixels.length;i+=4){r+=pixels[i];g+=pixels[i+1];b+=pixels[i+2]}
+      const rgb=[Math.round(r/9*.36),Math.round(g/9*.36),Math.round(b/9*.36)];
+      FEATURE_TINT_CACHE[item.backdrop]=rgb;apply(rgb);
     }catch(_){}
   };
   image.onerror=()=>{};
-  image.src=item.backdrop;
+  image.src=item.backdrop.replace('/w1280/','/w300/');
 };
-// Categories are rendered as a remote-focusable row above each catalog.
+const renderCatalogRows=(rows,pr)=>{
+  return (rows||[]).map(r=>rail(r.title,r.items,(m,i)=>({
+    rank:r.kind==='top10'?i+1:0,
+    prog:r.kind==='cont'?pr[(m.type||'movie')+':'+m.id]:null,
+    ls:r.kind==='cont',play:r.kind==='cont',season:m.season,episode:m.episode,
+    ra:r.title==='Coming Soon'
+  }))).join('');
+};
 const catalog=(tab,type,only)=>({
-  tab:tab,load:()=>Api.home(type,only),categoryBusy:false,
+  tab:tab,load:()=>Api.home(type,only),categoryOpen:false,categoryFocus:null,selectedGenre:null,defaultRows:[],
   view(d){
     setFeaturedTint(d.hero);
-    const pr=Store.progress();
-    return '<div id="scroll">'+hero(d.hero)+
-      '<section class="catalog-tools" data-row><button class="btn f" data-act="categories">'+I.search+'Categories</button><div id="catalog-category-panel" class="category-panel" hidden></div></section>'+
-      '<div id="catalog-results">'+d.rows.map(r=>rail(r.title,r.items,(m,i)=>({rank:r.kind==='top10'?i+1:0,prog:r.kind==='cont'?pr[(m.type||'movie')+':'+m.id]:null,ls:r.kind==='cont',play:r.kind==='cont',season:m.season,episode:m.episode,ra:r.title==='Coming Soon'}))).join('')+'</div></div>';
+    const pr=Store.progress();this.defaultRows=d.rows||[];
+    const categoryButton=(tab==='movies'||tab==='tv')
+      ? '<section class="catalog-tools" data-row><button class="catalog-filter-trigger f" data-act="categories"><span class="filter-mark">☷</span><span class="filter-label">Categories</span><span class="filter-chevron">⌄</span></button></section>'
+      : '';
+    return '<div id="scroll">'+hero(d.hero)+categoryButton+
+      '<div id="catalog-results">'+renderCatalogRows(this.defaultRows,pr)+'</div></div><div id="category-overlay-root"></div>';
   },
   openCategories(){
-    const panel=document.getElementById('catalog-category-panel');if(!panel)return;
-    if(!panel.hidden){panel.hidden=true;return}
-    panel.hidden=false;panel.innerHTML='<div class="category-loading">Loading categories…</div>';
+    if(this.categoryOpen){this.closeCategories();return}
+    const root=document.getElementById('category-overlay-root'),scroll=document.getElementById('scroll');
+    if(!root||!scroll)return;
+    this.categoryFocus={r:Nav.r,c:Nav.c};this.categoryOpen=true;scroll.setAttribute('data-fixed','');
+    root.innerHTML='<div class="category-overlay"><div class="category-dialog">'+
+      '<div class="category-dialog-top"><div><span class="category-eyebrow">DISCOVER</span><h2>Choose a category</h2><p>Find your next favourite '+(type==='tv'?'series':'movie')+'.</p></div>'+
+      '<div class="category-close-row" data-row><button class="category-close f" data-act="close-categories">Close <b>×</b></button></div></div>'+
+      '<div class="category-loading">Loading categories…</div></div></div>';
+    Nav.rescan();
     Api.genres(type).then(items=>{
-      if(!panel.isConnected||panel.hidden)return;
-      panel.innerHTML='<div class="category-heading">Choose a category</div><div class="category-options" data-row>'+
-        items.map(item=>'<button class="season-btn f" data-act="genre" data-id="'+Number(item.id)+'" data-name="'+esc(item.name)+'">'+esc(item.name)+'</button>').join('')+
-        '<button class="season-btn f" data-act="genre-all">All '+(type==='tv'?'TV Shows':'Movies')+'</button></div>';
+      if(!this.categoryOpen||!root.isConnected)return;
+      if(!items.length){const loading=root.querySelector('.category-loading');if(loading)loading.textContent='No categories are available right now.';return}
+      const allLabel=type==='tv'?'All TV Shows':'All Movies';
+      let rows='<div class="category-option-row" data-row><button class="category-option f category-all" data-act="genre-all"><span class="category-option-kicker">SHOW EVERYTHING</span><strong>'+allLabel+'</strong><small>Clear category filter</small></button>'+
+        items.slice(0,4).map(item=>'<button class="category-option f" data-act="genre" data-id="'+Number(item.id)+'" data-name="'+esc(item.name)+'"><span class="category-option-kicker">GENRE</span><strong>'+esc(item.name)+'</strong><small>Browse '+esc(type==='tv'?'series':'movies')+'</small></button>').join('')+'</div>';
+      for(let i=4;i<items.length;i+=5){
+        rows+='<div class="category-option-row" data-row>'+items.slice(i,i+5).map(item=>'<button class="category-option f" data-act="genre" data-id="'+Number(item.id)+'" data-name="'+esc(item.name)+'"><span class="category-option-kicker">GENRE</span><strong>'+esc(item.name)+'</strong><small>Browse '+esc(type==='tv'?'series':'movies')+'</small></button>').join('')+'</div>';
+      }
+      const dialog=root.querySelector('.category-dialog');
+      if(dialog)dialog.innerHTML='<div class="category-dialog-top"><div><span class="category-eyebrow">DISCOVER</span><h2>Choose a category</h2><p>Find your next favourite '+(type==='tv'?'series':'movie')+'.</p></div>'+
+        '<div class="category-close-row" data-row><button class="category-close f" data-act="close-categories">Close <b>×</b></button></div></div><div class="category-grid">'+rows+'</div>';
       Nav.rescan();
-    }).catch(()=>{if(panel.isConnected)panel.innerHTML='<div class="category-loading">Could not load categories. Try again.</div>';});
+      const first=Nav.rows.findIndex(row=>row.el.classList.contains('category-option-row'));
+      if(first>=0)Nav.set(first,0,true);
+    }).catch(()=>{
+      const loading=root.querySelector('.category-loading');
+      if(loading)loading.textContent='Could not load categories. Check the connection and try again.';
+      Nav.rescan();
+    });
+  },
+  closeCategories(){
+    const root=document.getElementById('category-overlay-root'),scroll=document.getElementById('scroll');
+    if(root)root.innerHTML='';
+    if(scroll)scroll.removeAttribute('data-fixed');
+    this.categoryOpen=false;Nav.rescan();
+    const focus=this.categoryFocus;
+    if(focus&&Nav.rows.length)Nav.set(Math.min(focus.r,Nav.rows.length-1),focus.c,true);
   },
   chooseCategory(id,name){
+    this.closeCategories();this.selectedGenre={id:Number(id),name:name};
+    const trigger=document.querySelector('.catalog-filter-trigger');
+    if(trigger){const label=trigger.querySelector('.filter-label');if(label)label.textContent=name;trigger.classList.add('is-filtered')}
     const box=document.getElementById('catalog-results');if(!box)return;
-    box.innerHTML='<section class="sec"><h2>Loading '+esc(name)+'</h2></section>';
+    box.innerHTML='<section class="sec category-results-loading"><h2>Loading '+esc(name)+'…</h2></section>';
     Api.discover(type,id).then(items=>{
       if(!box.isConnected)return;
       box.innerHTML=items.length?rail(name,items,()=>({})):'<section class="sec"><h2>No titles found in this category.</h2></section>';
       Nav.rescan();
-    }).catch(()=>{if(box.isConnected)box.innerHTML='<section class="sec"><h2>Could not load this category. Try again.</h2></section>';});
+    }).catch(()=>{
+      if(box.isConnected)box.innerHTML='<section class="sec"><h2>Could not load this category. Try again.</h2></section>';
+      Nav.rescan();
+    });
   },
-  showAll(){Router.reload();}
+  showAll(){
+    this.closeCategories();this.selectedGenre=null;
+    const trigger=document.querySelector('.catalog-filter-trigger');
+    if(trigger){const label=trigger.querySelector('.filter-label');if(label)label.textContent='Categories';trigger.classList.remove('is-filtered')}
+    const box=document.getElementById('catalog-results');if(!box)return;
+    PEND={};RID=0;box.innerHTML=renderCatalogRows(this.defaultRows,Store.progress());Nav.rescan();
+  },
+  onKey(k){if(k==='back'&&this.categoryOpen){this.closeCategories();return true}return false}
 });
 const episodeRail=(season,items)=>rail('Season '+season+' · Episodes',items,m=>({play:true,season:m.season,episode:m.episode,ls:true}));
 
