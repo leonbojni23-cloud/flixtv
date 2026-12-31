@@ -29,15 +29,23 @@ const setFeaturedTint=item=>{
   const image=new Image();image.crossOrigin='anonymous';
   image.onload=()=>{
     try{
-      const canvas=document.createElement('canvas');canvas.width=1;canvas.height=1;
-      const ctx=canvas.getContext('2d',{willReadFrequently:false});if(!ctx)return;
-      ctx.drawImage(image,0,0,1,1);
-      const px=ctx.getImageData(0,0,1,1).data;
-      const r=Math.round(px[0]*.24),g=Math.round(px[1]*.24),b=Math.round(px[2]*.24);
+      // Sample a tiny center patch once per featured title, not on every frame.
+      const canvas=document.createElement('canvas');canvas.width=4;canvas.height=4;
+      const ctx=canvas.getContext('2d');if(!ctx)return;
+      const sw=Math.max(1,image.width*.18),sh=Math.max(1,image.height*.18);
+      ctx.drawImage(image,(image.width-sw)/2,(image.height-sh)/2,sw,sh,0,0,4,4);
+      const pixels=ctx.getImageData(0,0,4,4).data;let r=0,g=0,b=0;
+      for(let i=0;i<pixels.length;i+=4){r+=pixels[i];g+=pixels[i+1];b+=pixels[i+2];}
+      r=Math.round(r/16*.34);g=Math.round(g/16*.34);b=Math.round(b/16*.34);
+      const tint='rgba('+r+','+g+','+b+',.88)';
       const stage=document.getElementById('stage');
-      if(stage)stage.style.background='radial-gradient(ellipse at 72% 8%,rgba('+r+','+g+','+b+',.9),transparent 58%),#141414';
+      const scroll=document.getElementById('scroll');
+      const gradient='radial-gradient(ellipse at 76% 10%,'+tint+' 0%,rgba('+r+','+g+','+b+',.32) 36%,transparent 72%),#141414';
+      if(stage)stage.style.background=gradient;
+      if(scroll)scroll.style.background='linear-gradient(180deg,transparent 0%,rgba('+r+','+g+','+b+',.16) 48%,rgba('+r+','+g+','+b+',.24) 100%)';
     }catch(_){}
   };
+  image.onerror=()=>{};
   image.src=item.backdrop;
 };
 // Categories are rendered as a remote-focusable row above each catalog.
