@@ -297,6 +297,7 @@ w.Screens={
     },
     view(d){
       const m=d.title;
+      setFeaturedTint(m);
       const picker=m.type==='tv'?'<section class="season-section"><h2>Choose Season</h2><div class="season-picker" data-row>'+d.seasons.map(s=>'<button class="season-btn f'+(Number(s.season_number)===d.selected?' selected':'')+'" data-act="season" data-season="'+s.season_number+'">'+esc(s.name||('Season '+s.season_number))+'</button>').join('')+'</div></section><div id="episode-section">'+episodeRail(d.selected,d.episodes)+'</div>':'';
       return '<div id="scroll">'+hero(m,true)+picker+rail('More Like This',d.similar,()=>({}))+'</div>';
     },
