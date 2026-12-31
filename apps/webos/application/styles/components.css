@@ -100,3 +100,14 @@ h1{font-size:88px;font-weight:900;line-height:1;letter-spacing:-2px;margin-botto
 .player-back{width:58px;height:58px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(10,10,12,.22);border:1px solid rgba(255,255,255,.24);color:#fff;box-shadow:0 4px 18px rgba(0,0,0,.18)}
 .player-back svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .player-back.focus{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.82);outline:2px solid rgba(255,255,255,.55);outline-offset:3px;color:#fff}
+
+
+/* Lightweight category controls for Movies and TV Shows. */
+.catalog-tools{position:relative;z-index:5;padding:0 80px 20px}
+.catalog-tools>.btn{height:54px;padding:0 24px;font-size:21px;border:1px solid rgba(255,255,255,.22);background:rgba(35,35,40,.88)}
+.catalog-tools>.btn svg{width:22px;height:22px;margin-right:10px;fill:currentColor}
+.category-panel{margin-top:14px;padding:20px 22px;border:1px solid rgba(255,255,255,.16);border-radius:8px;background:rgba(18,18,22,.96)}
+.category-heading{margin-bottom:14px;font-size:22px;font-weight:700;color:#fff}
+.category-options{display:flex;flex-wrap:wrap;gap:10px}
+.category-options .season-btn{min-width:0;max-width:none;height:46px;padding:0 18px;font-size:18px}
+.category-loading{font-size:18px;color:#ccc}
