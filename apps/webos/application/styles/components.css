@@ -209,14 +209,14 @@ h1{font-size:88px;font-weight:900;line-height:1;letter-spacing:-2px;margin-botto
 
 
 /* Better vertical blend and a richer, less black base palette. */
-#stage{background:#171d27}
+#stage{background:#202a38}
 #hdr.solid{background:linear-gradient(180deg,rgba(23,29,39,.98),rgba(23,29,39,.90))}
-#scroll{background-color:#171d27}
-.hero{background:#171d27}
+#scroll{background-color:#202a38}
+.hero{background:#202a38}
 .hero::after{
   background:
-    linear-gradient(90deg,rgba(18,22,30,.88) 0%,rgba(18,22,30,.58) 38%,rgba(18,22,30,.16) 68%,transparent 88%),
-    linear-gradient(0deg,#171d27 0%,rgba(23,29,39,.96) 12%,rgba(var(--feature-rgb,23,29,39),.46) 37%,rgba(23,29,39,.16) 63%,transparent 100%);
+    linear-gradient(90deg,rgba(25,32,44,.84) 0%,rgba(25,32,44,.50) 38%,rgba(25,32,44,.16) 68%,transparent 88%),
+    linear-gradient(0deg,#202a38 0%,rgba(23,29,39,.96) 12%,rgba(var(--feature-rgb,23,29,39),.46) 37%,rgba(23,29,39,.16) 63%,transparent 100%);
 }
 .hero .bd{bottom:-1px}
 
