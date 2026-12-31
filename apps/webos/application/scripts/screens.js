@@ -26,12 +26,15 @@ const hero=(m,det)=>{m=m||{id:0,title:'FLIXTV',type:'movie',year:'',rating:'',ma
 };
 const FEATURE_TINT_CACHE={};
 const setFeaturedTint=item=>{
-  const scroll=document.getElementById('scroll'),stage=document.getElementById('stage');
-  if(!scroll||!item||!item.backdrop)return;
+  if(!item||!item.backdrop)return;
   const apply=rgb=>{
+    const scroll=document.getElementById('scroll'),stage=document.getElementById('stage');
+    if(!scroll)return;
     const r=rgb[0],g=rgb[1],b=rgb[2],soft='rgba('+r+','+g+','+b+',.42)';
     scroll.style.setProperty('--feature-rgb',r+','+g+','+b);
-    scroll.style.background='radial-gradient(ellipse at 76% 48%,'+soft+' 0%,rgba('+r+','+g+','+b+',.20) 34%,transparent 72%),linear-gradient(180deg,#141414 0%,rgba('+r+','+g+','+b+',.12) 62%,#101116 100%)';
+    // Keep the strongest colour bloom behind the first poster rows, then
+    // carry a subtle tint down the catalogue without any animation loop.
+    scroll.style.background='radial-gradient(ellipse 1400px 700px at 74% 930px,'+soft+' 0%,rgba('+r+','+g+','+b+',.18) 42%,transparent 78%),linear-gradient(180deg,rgba('+r+','+g+','+b+',.09) 0%,rgba('+r+','+g+','+b+',.14) 55%,rgba('+r+','+g+','+b+',.19) 100%),#101116';
     if(stage)stage.style.background='#101116';
   };
   const cached=FEATURE_TINT_CACHE[item.backdrop];
@@ -50,6 +53,8 @@ const setFeaturedTint=item=>{
     }catch(_){}
   };
   image.onerror=()=>{};
+  // Use a small cached TMDB rendition for sampling; the TV never downloads
+  // another full-size backdrop just to pick its background colour.
   image.src=item.backdrop.replace('/w1280/','/w300/');
 };
 const renderCatalogRows=(rows,pr)=>{
