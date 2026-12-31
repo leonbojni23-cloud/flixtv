@@ -60,9 +60,26 @@ const Nav={rows:[],r:0,c:0,x:0,el:null,sc:null,hdr:null,
     this.scrollToRow(R);
     if(rail){row._off=off;row.style.transform='translateX('+(-off)+'px)'}
   },
+  resetVerticalScroll(){
+    const sc=this.sc;
+    if(!sc)return;
+    sc.dataset.navY='0';
+    sc.style.transform='translateY(0px)';
+    if(this.hdr)this.hdr.classList.remove('solid');
+  },
   scrollToRow(row){
-    const sc=this.sc,sec=row&&row.el&&row.el.closest('section');
-    if(!sc||sc.hasAttribute('data-fixed')||!sec||sec.classList.contains('hero')||!sc.contains(sec))return;
+    const sc=this.sc;
+    if(!sc||sc.hasAttribute('data-fixed'))return;
+    const target=row&&row.el;
+    if(!target)return;
+    const sec=target.closest('section');
+    // Returning to the Featured hero or the top navigation must restore the
+    // original top-of-page position, not leave the catalogue translated up.
+    if(!sc.contains(target)||(sec&&sec.classList.contains('hero'))){
+      this.resetVerticalScroll();
+      return;
+    }
+    if(!sec||!sc.contains(sec))return;
     const rect=sec.getBoundingClientRect();
     const stage=document.getElementById('stage');
     const stageRect=stage?stage.getBoundingClientRect():{top:0,width:1920};
@@ -75,7 +92,7 @@ const Nav={rows:[],r:0,c:0,x:0,el:null,sc:null,hdr:null,
       sc.dataset.navY=String(next);
       sc.style.transform='translateY('+next+'px)';
     }
-    if(this.hdr)this.hdr.classList.toggle('solid',Number(sc.dataset.navY||0)<-8);
+    if(this.hdr)this.hdr.classList.toggle('solid',next<-8);
   },
   at(el){for(let r=0;r<this.rows.length;r++){const i=this.rows[r].items.indexOf(el);if(i>-1){this.set(r,i);return true}}return false},
   move(d){
