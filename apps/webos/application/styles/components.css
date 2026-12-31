@@ -259,3 +259,49 @@ h1{font-size:88px;font-weight:900;line-height:1;letter-spacing:-2px;margin-botto
   visibility:visible!important;
   pointer-events:auto!important;
 }
+
+
+/* Refined Featured fade: blend into the same blue-grey stage instead of a black edge. */
+.hero::after{
+  background:
+    linear-gradient(90deg,rgba(18,23,33,.84) 0%,rgba(20,27,39,.48) 39%,rgba(23,31,44,.13) 70%,transparent 92%),
+    linear-gradient(0deg,#202a38 0%,rgba(32,42,56,.94) 8%,rgba(32,42,56,.72) 18%,rgba(32,42,56,.36) 34%,rgba(var(--feature-rgb,32,42,56),.12) 56%,transparent 80%);
+}
+.hero .bd{bottom:0}
+
+/* Keep the player Back control higher while retaining its focus and visibility. */
+.player-actions{top:58px!important}
+
+/* Full details descriptions with a remote-friendly More / Less control. */
+.hero.det .detail-copy{
+  width:820px;
+  max-height:4.35em;
+  margin:14px 0 7px;
+  overflow:hidden;
+  font-size:25px;
+  line-height:1.32;
+  color:#e5e5e5;
+}
+.hero.det .detail-description:not(.has-more) .detail-copy,
+.hero.det .detail-description.expanded .detail-copy{
+  max-height:none;
+  overflow:visible;
+}
+.description-more-row{margin:0 0 10px}
+.description-more{
+  min-width:92px;
+  height:40px;
+  padding:0 17px;
+  border:1px solid rgba(255,255,255,.24);
+  border-radius:10px;
+  background:rgba(255,255,255,.09);
+  color:#fff;
+  font-size:18px;
+  font-weight:700;
+}
+.description-more.focus{
+  border-color:#fff;
+  background:rgba(255,255,255,.22);
+  outline:2px solid rgba(255,255,255,.24);
+  outline-offset:2px;
+}
