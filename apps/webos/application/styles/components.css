@@ -228,3 +228,6 @@ h1{font-size:88px;font-weight:900;line-height:1;letter-spacing:-2px;margin-botto
 
 /* Keep the page scroll attached to the focused content row. */
 #scroll{will-change:auto;transform-origin:top left}
+
+/* The dynamic Featured palette is painted on the fixed stage beneath this page. */
+#scroll{background:transparent!important}
