@@ -79,7 +79,7 @@
   var GENRE_CACHE = {};
   var DISCOVER_CACHE = {};
   var DISCOVER_CACHE_KEYS = [];
-  var DISCOVER_CACHE_LIMIT = 8;
+  var DISCOVER_CACHE_LIMIT = 24;
   var Api = {
     fromTMDB: mapTitle,
     genres: function (type) {
@@ -93,24 +93,30 @@
       });
       return GENRE_CACHE[key];
     },
-    discover: function (type, genreId, secondaryGenreId) {
+    discover: function (type, genreId, secondaryGenreId, options) {
       var media = type === "tv" ? "tv" : "movie";
       var first = Number(genreId);
       var second = Number(secondaryGenreId || 0);
+      var opts = options || {};
       var genreKey = second > 0 ? first + "," + second : String(first);
-      var cacheKey = media + ":" + genreKey;
+      var sortBy = String(opts.sortBy || "popularity.desc");
+      var page = Math.max(1, Number(opts.page || 1));
+      var voteCountGte = Math.max(0, Number(opts.voteCountGte || 0));
+      var cacheKey = media + ":" + genreKey + ":" + sortBy + ":" + page + ":" + voteCountGte;
       if (DISCOVER_CACHE[cacheKey]) return DISCOVER_CACHE[cacheKey];
       DISCOVER_CACHE_KEYS.push(cacheKey);
       if (DISCOVER_CACHE_KEYS.length > DISCOVER_CACHE_LIMIT) {
         var oldest = DISCOVER_CACHE_KEYS.shift();
         delete DISCOVER_CACHE[oldest];
       }
-      DISCOVER_CACHE[cacheKey] = request("discover/" + media, {
+      var params = {
         with_genres: genreKey,
-        sort_by: "popularity.desc",
-        page: 1,
+        sort_by: sortBy,
+        page: page,
         include_adult: false
-      }).then(function (data) {
+      };
+      if (voteCountGte > 0) params["vote_count.gte"] = voteCountGte;
+      DISCOVER_CACHE[cacheKey] = request("discover/" + media, params).then(function (data) {
         return mapped(data, media);
       }).catch(function (error) {
         delete DISCOVER_CACHE[cacheKey];
