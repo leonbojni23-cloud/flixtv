@@ -476,8 +476,8 @@ h1{font-size:88px;font-weight:900;line-height:1;letter-spacing:-2px;margin-botto
 #hdr{z-index:10}
 
 /* Give the Featured image more vertical room while keeping its text anchored. */
-.hero:not(.det){height:1020px}
-.hero:not(.det) .hin{bottom:340px}
+.hero:not(.det){height:900px}
+.hero:not(.det) .hin{bottom:220px}
 .hero:not(.det){background:transparent}
 .hero:not(.det) .bd{
   -webkit-mask-image:linear-gradient(
