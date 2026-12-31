@@ -64,9 +64,13 @@ const Nav={rows:[],r:0,c:0,x:0,el:null,sc:null,hdr:null,
     const sc=this.sc,sec=row&&row.el&&row.el.closest('section');
     if(!sc||sc.hasAttribute('data-fixed')||!sec||sec.classList.contains('hero')||!sc.contains(sec))return;
     const rect=sec.getBoundingClientRect();
+    const stage=document.getElementById('stage');
+    const stageRect=stage?stage.getBoundingClientRect():{top:0,width:1920};
+    const scale=stage&&stage.offsetWidth?stageRect.width/stage.offsetWidth:1;
+    const sectionTop=(rect.top-stageRect.top)/Math.max(.1,scale);
     const targetTop=164;
     const current=Number(sc.dataset.navY||0);
-    const next=current+(targetTop-rect.top);
+    const next=current+(targetTop-sectionTop);
     if(Math.abs(next-current)>1){
       sc.dataset.navY=String(next);
       sc.style.transform='translateY('+next+'px)';
