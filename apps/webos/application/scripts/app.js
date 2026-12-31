@@ -21,6 +21,7 @@ const App={
       case'profile-create':Screens.profiles.create();break;
       case'profile-cancel':Screens.profiles.cancel();break;
       case'season':Screens.details.selectSeason(d.season);break;
+      case'description-toggle':Screens.details.toggleDescription();break;
       case'categories':if(Screens[Router.cur.name]&&Screens[Router.cur.name].openCategories)Screens[Router.cur.name].openCategories();break;
       case'close-categories':if(Screens[Router.cur.name]&&Screens[Router.cur.name].closeCategories)Screens[Router.cur.name].closeCategories();break;
       case'genre':if(Screens[Router.cur.name]&&Screens[Router.cur.name].chooseCategory)Screens[Router.cur.name].chooseCategory(+d.id,d.name||'Category');break;
