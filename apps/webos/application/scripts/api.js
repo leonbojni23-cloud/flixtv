@@ -77,6 +77,7 @@
   function progressKey(item) { return item.type + ":" + item.id; }
 
   var GENRE_CACHE = {};
+  var DISCOVER_CACHE = {};
   var Api = {
     fromTMDB: mapTitle,
     genres: function (type) {
@@ -90,16 +91,25 @@
       });
       return GENRE_CACHE[key];
     },
-    discover: function (type, genreId) {
+    discover: function (type, genreId, secondaryGenreId) {
       var media = type === "tv" ? "tv" : "movie";
-      return request("discover/" + media, {
-        with_genres: Number(genreId),
+      var first = Number(genreId);
+      var second = Number(secondaryGenreId || 0);
+      var genreKey = second > 0 ? first + "," + second : String(first);
+      var cacheKey = media + ":" + genreKey;
+      if (DISCOVER_CACHE[cacheKey]) return DISCOVER_CACHE[cacheKey];
+      DISCOVER_CACHE[cacheKey] = request("discover/" + media, {
+        with_genres: genreKey,
         sort_by: "popularity.desc",
         page: 1,
         include_adult: false
       }).then(function (data) {
         return mapped(data, media);
+      }).catch(function (error) {
+        delete DISCOVER_CACHE[cacheKey];
+        throw error;
       });
+      return DISCOVER_CACHE[cacheKey];
     },
     home: function (type, only) {
       var calls;
